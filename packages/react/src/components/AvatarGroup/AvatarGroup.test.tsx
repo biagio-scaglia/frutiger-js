@@ -18,3 +18,17 @@ describe('AvatarGroup Suite', () => {
     expect(screen.getByText('+2')).toBeInTheDocument();
   });
 });
+
+describe('AvatarGroup sizing', () => {
+  it('passes its size to avatars unless they set their own', () => {
+    const { container } = render(
+      <AvatarGroup size="lg">
+        <Avatar name="Ann Lee" />
+        <Avatar name="Bo Ray" size="sm" />
+      </AvatarGroup>
+    );
+    const avatars = container.querySelectorAll('.fj-avatar');
+    expect(avatars[0]).toHaveClass('fj-avatar--lg');
+    expect(avatars[1]).toHaveClass('fj-avatar--sm');
+  });
+});

@@ -43,10 +43,10 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
 
     const checkScroll = useCallback(() => {
       const el = internalRef.current;
-      if (!el || !showOverflowShadows) return;
+      if (!el) return;
 
       const isScrollable = el.scrollHeight > el.clientHeight;
-      if (!isScrollable) {
+      if (!showOverflowShadows || !isScrollable) {
         setHasTopShadow(false);
         setHasBottomShadow(false);
         return;
@@ -59,7 +59,20 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
     useEffect(() => {
       checkScroll();
       window.addEventListener('resize', checkScroll);
-      return () => window.removeEventListener('resize', checkScroll);
+
+      // Content can change height without a re-render, e.g. when an image finishes loading.
+      const observer =
+        typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(checkScroll);
+      const el = internalRef.current;
+      if (observer && el) {
+        observer.observe(el);
+        Array.from(el.children).forEach(child => observer.observe(child));
+      }
+
+      return () => {
+        window.removeEventListener('resize', checkScroll);
+        observer?.disconnect();
+      };
     }, [checkScroll, children]);
 
     const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {

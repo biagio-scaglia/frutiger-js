@@ -13,7 +13,7 @@ export const GalleryGrid = forwardRef<HTMLDivElement, GalleryGridProps>(
   ({ children, className, columns, cols, minWidth, gap, style, ...props }, ref) => {
     const gridCols =
       columns ||
-      (cols && minWidth
+      (minWidth
         ? `repeat(auto-fit, minmax(min(100%, ${minWidth}), 1fr))`
         : cols
           ? `repeat(${cols}, minmax(0, 1fr))`
@@ -82,13 +82,14 @@ export const GalleryItem = forwardRef<HTMLDivElement, GalleryItemProps>(
       <div
         ref={ref}
         role={props.role || 'article'}
-        tabIndex={0}
+        tabIndex={onSelect || onClick ? 0 : undefined}
         aria-label={typeof title === 'string' ? title : undefined}
         className={cn('fj-gallery-item', className)}
         {...props}
         onClick={handleClick}
         onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          // Ignore keys bubbling up from interactive content such as footer buttons.
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
             handleClick(e as unknown as React.MouseEvent<HTMLDivElement>);
           }

@@ -15,13 +15,17 @@ export const AvatarGroup: React.FC<AvatarGroupProps> = ({
   className,
 }) => {
   const childrenArray = React.Children.toArray(children);
-  const visibleAvatars = max ? childrenArray.slice(0, max) : childrenArray;
+  const visibleAvatars = (max ? childrenArray.slice(0, max) : childrenArray).map(child =>
+    React.isValidElement<{ size?: AvatarGroupProps['size'] }>(child)
+      ? React.cloneElement(child, { size: child.props.size ?? size })
+      : child
+  );
   const excess = max ? childrenArray.length - max : 0;
 
   const excessDimensions = {
-    sm: { width: '28px', height: '28px' },
-    md: { width: '38px', height: '38px' },
-    lg: { width: '48px', height: '48px' },
+    sm: { width: '32px', height: '32px' },
+    md: { width: '44px', height: '44px' },
+    lg: { width: '56px', height: '56px' },
   }[size];
 
   return (
@@ -31,6 +35,7 @@ export const AvatarGroup: React.FC<AvatarGroupProps> = ({
         <span
           className="fj-avatar-group__excess"
           style={excessDimensions}
+          role="img"
           aria-label={`${excess} more members`}
         >
           +{excess}

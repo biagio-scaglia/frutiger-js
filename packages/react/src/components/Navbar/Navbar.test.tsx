@@ -45,3 +45,16 @@ describe('Navbar', () => {
     expect(handleToggle).toHaveBeenCalledWith(false);
   });
 });
+
+describe('Navbar mobile menu id', () => {
+  it('is unique per instance', () => {
+    render(
+      <>
+        <Navbar brand="One" />
+        <Navbar brand="Two" />
+      </>
+    );
+    const [first, second] = screen.getAllByRole('button', { name: 'Open menu' });
+    expect(first.getAttribute('aria-controls')).not.toBe(second.getAttribute('aria-controls'));
+  });
+});

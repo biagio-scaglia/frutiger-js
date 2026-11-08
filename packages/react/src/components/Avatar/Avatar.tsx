@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useState } from 'react';
 import { cn } from '../../utils/cn';
 
 export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -10,6 +10,8 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
   ({ className, src, alt = '', name, size = 'md', ...props }, ref) => {
+    const [failedSrc, setFailedSrc] = useState<string | undefined>();
+
     const getInitials = (text?: string) => {
       if (!text) return '';
       const parts = text.trim().split(/\s+/);
@@ -19,8 +21,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
 
     return (
       <div ref={ref} className={cn('fj-avatar', `fj-avatar--${size}`, className)} {...props}>
-        {src ? (
-          <img src={src} alt={alt || name || 'Avatar'} />
+        {src && src !== failedSrc ? (
+          <img src={src} alt={alt || name || 'Avatar'} onError={() => setFailedSrc(src)} />
         ) : (
           <span>{getInitials(name || alt)}</span>
         )}

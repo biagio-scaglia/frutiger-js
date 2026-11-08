@@ -126,7 +126,7 @@ export const Tab: React.FC<TabProps> = ({ children, className, value, onClick, .
       data-value={value}
       aria-selected={isSelected}
       aria-controls={`${baseId}-panel-${value}`}
-      tabIndex={isSelected ? 0 : -1}
+      tabIndex={isSelected || activeTab === '' ? 0 : -1}
       className={cn('fj-tab', className)}
       {...props}
       onClick={e => {

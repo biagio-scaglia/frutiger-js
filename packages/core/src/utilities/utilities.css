@@ -73,6 +73,9 @@
     width: 100%;
     box-sizing: border-box;
   }
+  .fj-stack.fj-flex-row {
+    flex-direction: row;
+  }
   .fj-stack-sm {
     gap: var(--fj-space-2);
   }

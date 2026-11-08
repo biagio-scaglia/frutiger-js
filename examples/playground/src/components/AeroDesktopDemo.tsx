@@ -582,6 +582,8 @@ export const AeroDesktopDemo: React.FC = React.memo(() => {
               isOpen={isStartOpen}
               onClose={() => setIsStartOpen(false)}
               userName="Biagio Scaglia"
+              userSubtitle="Frutiger Aero User"
+              onLock={() => setIsStartOpen(false)}
               programs={[
                 {
                   id: 'exp',

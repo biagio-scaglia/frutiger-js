@@ -14,7 +14,7 @@ export const Grid = forwardRef<HTMLDivElement, GridProps>(
     if (columns) {
       gridTemplateColumns = typeof columns === 'number' ? `repeat(${columns}, 1fr)` : columns;
     } else if (minChildWidth) {
-      gridTemplateColumns = `repeat(auto-fit, minmax(${minChildWidth}, 1fr))`;
+      gridTemplateColumns = `repeat(auto-fit, minmax(min(100%, ${minChildWidth}), 1fr))`;
     }
 
     return (

@@ -1,4 +1,4 @@
-import React, { forwardRef, useState, useEffect } from 'react';
+import React, { forwardRef, useId, useState, useEffect } from 'react';
 import { cn } from '../../utils/cn';
 import { IconMenu, IconClose } from '../../icons';
 
@@ -24,6 +24,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
     },
     ref
   ) => {
+    const mobileMenuId = useId();
     const [uncontrolledMenuOpen, setUncontrolledMenuOpen] = useState(false);
     const isControlled = controlledMenuOpen !== undefined;
     const isMenuOpen = isControlled ? controlledMenuOpen : uncontrolledMenuOpen;
@@ -82,7 +83,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
               className="fj-navbar__mobile-toggle"
               aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMenuOpen}
-              aria-controls="fj-navbar-mobile-drawer"
+              aria-controls={mobileMenuId}
               onClick={handleToggle}
             >
               {isMenuOpen ? <IconClose size={22} /> : <IconMenu size={22} />}
@@ -92,7 +93,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
 
         {/* Responsive Mobile Drawer */}
         <div
-          id="fj-navbar-mobile-drawer"
+          id={mobileMenuId}
           className={cn('fj-navbar__mobile-menu', isMenuOpen && 'fj-navbar__mobile-menu--open')}
           aria-hidden={!isMenuOpen}
         >

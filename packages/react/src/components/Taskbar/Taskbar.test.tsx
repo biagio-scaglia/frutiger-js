@@ -91,3 +91,33 @@ describe('Taskbar Suite', () => {
     expect(handleAppClick).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('StartMenu dismissal and footer', () => {
+  it('lets the Start orb own the toggle instead of closing on mousedown', () => {
+    const handleClose = vi.fn();
+    render(
+      <>
+        <TaskbarStart />
+        <StartMenu isOpen onClose={handleClose} />
+        <button>Elsewhere</button>
+      </>
+    );
+
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Start Menu' }));
+    expect(handleClose).not.toHaveBeenCalled();
+
+    fireEvent.mouseDown(screen.getByText('Elsewhere'));
+    expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the Lock button only when it has a handler', () => {
+    const onLock = vi.fn();
+    const { rerender } = render(<StartMenu isOpen />);
+    expect(screen.queryByText('Lock')).not.toBeInTheDocument();
+
+    rerender(<StartMenu isOpen onLock={onLock} userSubtitle="Admin" />);
+    fireEvent.click(screen.getByText('Lock'));
+    expect(onLock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Admin')).toBeInTheDocument();
+  });
+});

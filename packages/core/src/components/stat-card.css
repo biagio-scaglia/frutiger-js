@@ -83,4 +83,40 @@
   .fj-stat-card__trend--down {
     color: var(--fj-color-danger);
   }
+
+  .fj-stat-card--aero {
+    background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 48%, #bae6fd 52%, #e0f2fe 100%);
+    border-color: rgba(56, 189, 248, 0.7);
+  }
+
+  .fj-stat-card--sky {
+    background: linear-gradient(
+      135deg,
+      rgba(240, 249, 255, 0.95) 0%,
+      rgba(186, 230, 253, 0.8) 100%
+    );
+    border-color: rgba(125, 211, 252, 0.9);
+  }
+
+  .fj-stat-card--grass {
+    background: linear-gradient(
+      135deg,
+      rgba(240, 253, 244, 0.95) 0%,
+      rgba(187, 247, 208, 0.8) 100%
+    );
+    border-color: rgba(134, 239, 172, 0.9);
+  }
+
+  .fj-stat-card--grass .fj-stat-card__icon-wrapper {
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #4ade80 45%, #16a34a 95%);
+    box-shadow:
+      inset 0 1px 2px #ffffff,
+      0 4px 12px rgba(22, 163, 74, 0.35);
+  }
+
+  .fj-stat-card--glass {
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+  }
 }

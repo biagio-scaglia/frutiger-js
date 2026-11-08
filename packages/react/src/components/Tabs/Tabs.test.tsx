@@ -42,3 +42,17 @@ describe('Tabs', () => {
     expect(screen.queryByText('First Content')).not.toBeInTheDocument();
   });
 });
+
+describe('Tabs without an initial selection', () => {
+  it('keeps the tabs reachable by keyboard', () => {
+    render(
+      <Tabs>
+        <TabList>
+          <Tab value="a">A</Tab>
+          <Tab value="b">B</Tab>
+        </TabList>
+      </Tabs>
+    );
+    expect(screen.getByRole('tab', { name: 'A' })).toHaveAttribute('tabindex', '0');
+  });
+});

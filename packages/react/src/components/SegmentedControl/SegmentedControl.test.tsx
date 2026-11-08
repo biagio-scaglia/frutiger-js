@@ -48,3 +48,39 @@ describe('SegmentedControl Suite', () => {
     expect(radiogroup).toHaveClass('fj-segmented-control--sm');
   });
 });
+
+describe('SegmentedControl keyboard focus', () => {
+  const options = [
+    { value: 'a', label: 'A' },
+    { value: 'b', label: 'B', disabled: true },
+    { value: 'c', label: 'C' },
+  ];
+
+  const Controlled = () => {
+    const [value, setValue] = React.useState('a');
+    return <SegmentedControl value={value} onChange={setValue} options={options} />;
+  };
+
+  it('moves focus with the selection and skips disabled options', () => {
+    render(<Controlled />);
+    const first = screen.getByRole('radio', { name: 'A' });
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+
+    const third = screen.getByRole('radio', { name: 'C' });
+    expect(third).toHaveFocus();
+    expect(third).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('keeps the group reachable when no option is selected', () => {
+    render(<SegmentedControl value="none" onChange={() => {}} options={options} />);
+    expect(screen.getByRole('radio', { name: 'A' })).toHaveAttribute('tabindex', '0');
+  });
+
+  it('goes to the last option on ArrowLeft when nothing is selected', () => {
+    const handleChange = vi.fn();
+    render(<SegmentedControl value="none" onChange={handleChange} options={options} />);
+    fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowLeft' });
+    expect(handleChange).toHaveBeenCalledWith('c');
+  });
+});

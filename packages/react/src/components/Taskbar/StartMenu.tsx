@@ -14,12 +14,15 @@ export interface StartMenuProps extends HTMLAttributes<HTMLDivElement> {
   isOpen: boolean;
   onClose?: () => void;
   userName?: string;
+  userSubtitle?: ReactNode;
   userAvatar?: ReactNode;
   programs?: StartMenuItemData[];
   places?: StartMenuItemData[];
   searchPlaceholder?: string;
   onSearch?: (query: string) => void;
   footerActions?: ReactNode;
+  /** Shows the built-in Lock button in the footer. Ignored when `footerActions` is set. */
+  onLock?: () => void;
 }
 
 export const StartMenu = forwardRef<HTMLDivElement, StartMenuProps>(
@@ -28,12 +31,14 @@ export const StartMenu = forwardRef<HTMLDivElement, StartMenuProps>(
       isOpen,
       onClose,
       userName = 'User',
+      userSubtitle,
       userAvatar,
       programs = [],
       places = [],
       searchPlaceholder = 'Start Search...',
       onSearch,
       footerActions,
+      onLock,
       className,
       ...props
     },
@@ -52,7 +57,9 @@ export const StartMenu = forwardRef<HTMLDivElement, StartMenuProps>(
 
       const handlePointerDown = (e: MouseEvent | TouchEvent) => {
         const node = menuRef.current;
-        if (node && !node.contains(e.target as Node)) {
+        const target = e.target as Element;
+        // The Start orb toggles the menu itself: closing here would make its click reopen it.
+        if (node && !node.contains(target) && !target.closest('.fj-taskbar-start')) {
           onClose();
         }
       };
@@ -118,9 +125,11 @@ export const StartMenu = forwardRef<HTMLDivElement, StartMenuProps>(
             >
               {userName}
             </div>
-            <div style={{ fontSize: '10px', color: 'var(--fj-color-sky-700)', fontWeight: 600 }}>
-              Frutiger Aero User
-            </div>
+            {userSubtitle && (
+              <div style={{ fontSize: '10px', color: 'var(--fj-color-sky-700)', fontWeight: 600 }}>
+                {userSubtitle}
+              </div>
+            )}
           </div>
         </div>
 
@@ -192,24 +201,26 @@ export const StartMenu = forwardRef<HTMLDivElement, StartMenuProps>(
               boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.08)',
             }}
           />
-          {footerActions || (
-            <button
-              type="button"
-              className="fj-start-menu-item"
-              style={{
-                width: 'auto',
-                padding: '0.35rem 0.6rem',
-                background: 'rgba(239, 68, 68, 0.15)',
-                color: '#dc2626',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-              title="Shut Down System"
-            >
-              <IconLock size={14} /> Lock
-            </button>
-          )}
+          {footerActions ||
+            (onLock && (
+              <button
+                type="button"
+                onClick={onLock}
+                className="fj-start-menu-item"
+                style={{
+                  width: 'auto',
+                  padding: '0.35rem 0.6rem',
+                  background: 'rgba(239, 68, 68, 0.15)',
+                  color: '#dc2626',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+                title="Lock"
+              >
+                <IconLock size={14} /> Lock
+              </button>
+            ))}
         </div>
       </div>
     );
