@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '../../utils/cn';
-import { useFocusTrap } from '../../utils/useFocusTrap';
+import { useModalLayer } from '../../utils/useModalLayer';
 
 export type DrawerPlacement = 'left' | 'right' | 'bottom';
 
@@ -13,6 +14,7 @@ export interface DrawerProps {
   footer?: React.ReactNode;
   className?: string;
   closeOnOverlayClick?: boolean;
+  closeOnEsc?: boolean;
 }
 
 export const Drawer: React.FC<DrawerProps> = ({
@@ -24,33 +26,17 @@ export const Drawer: React.FC<DrawerProps> = ({
   footer,
   className,
   closeOnOverlayClick = true,
+  closeOnEsc = true,
 }) => {
   const drawerRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
-  useFocusTrap(drawerRef, isOpen);
+  useModalLayer(drawerRef, isOpen, closeOnEsc ? onClose : undefined);
 
-  useEffect(() => {
-    if (!isOpen) return;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
-  return (
+  // Portalled: a glass ancestor with backdrop-filter would otherwise contain position: fixed.
+  return createPortal(
     <>
       <div
         className="fj-drawer-overlay"
@@ -61,11 +47,18 @@ export const Drawer: React.FC<DrawerProps> = ({
         ref={drawerRef}
         role="dialog"
         aria-modal="true"
-        aria-label={typeof title === 'string' ? title : 'Drawer'}
+        aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : 'Drawer'}
         className={cn('fj-drawer', `fj-drawer--${placement}`, className)}
       >
         <div className="fj-drawer__header">
-          {title ? <h3 className="fj-drawer__title">{title}</h3> : <span aria-hidden="true" />}
+          {title ? (
+            <h3 id={titleId} className="fj-drawer__title">
+              {title}
+            </h3>
+          ) : (
+            <span aria-hidden="true" />
+          )}
           <button
             type="button"
             aria-label="Close drawer"
@@ -79,6 +72,7 @@ export const Drawer: React.FC<DrawerProps> = ({
               fill="none"
               stroke="currentColor"
               strokeWidth="2.5"
+              aria-hidden="true"
             >
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -88,6 +82,7 @@ export const Drawer: React.FC<DrawerProps> = ({
         <div className="fj-drawer__body">{children}</div>
         {footer && <div className="fj-drawer__footer">{footer}</div>}
       </div>
-    </>
+    </>,
+    document.body
   );
 };

@@ -1,14 +1,15 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../utils/cn';
 import { IconClose } from '../../icons';
-import { useFocusTrap } from '../../utils/useFocusTrap';
+import { useModalLayer } from '../../utils/useModalLayer';
 
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   className?: string;
   closeOnOverlayClick?: boolean;
   closeOnEsc?: boolean;
@@ -19,44 +20,39 @@ export const Modal: React.FC<ModalProps> = ({
   onClose,
   title,
   children,
+  footer,
   className,
   closeOnOverlayClick = true,
   closeOnEsc = true,
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
+  const pressStartedInDialogRef = useRef(false);
   const titleId = useId();
 
-  useFocusTrap(modalRef, isOpen);
+  useModalLayer(modalRef, isOpen, closeOnEsc ? onClose : undefined);
 
-  useEffect(() => {
-    if (!isOpen) return;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (closeOnEsc && e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isOpen, closeOnEsc, onClose]);
-
-  if (!isOpen) return null;
+  const handleOverlayMouseDown = (e: React.MouseEvent) => {
+    pressStartedInDialogRef.current = e.target !== e.currentTarget;
+  };
 
   const handleOverlayClick = (e: React.MouseEvent) => {
-    if (closeOnOverlayClick && e.target === e.currentTarget) {
+    // Selecting text and releasing the mouse over the backdrop must not dismiss the dialog.
+    const startedInDialog = pressStartedInDialogRef.current;
+    pressStartedInDialogRef.current = false;
+    if (closeOnOverlayClick && e.target === e.currentTarget && !startedInDialog) {
       onClose();
     }
   };
 
   return createPortal(
-    <div className="fj-modal-overlay" onClick={handleOverlayClick} data-testid="fj-modal-overlay">
+    <div
+      className="fj-modal-overlay"
+      onMouseDown={handleOverlayMouseDown}
+      onClick={handleOverlayClick}
+      data-testid="fj-modal-overlay"
+    >
       <div
         ref={modalRef}
         role="dialog"
@@ -83,6 +79,7 @@ export const Modal: React.FC<ModalProps> = ({
           </button>
         </div>
         <div className="fj-modal__body">{children}</div>
+        {footer && <div className="fj-modal__footer">{footer}</div>}
       </div>
     </div>,
     document.body

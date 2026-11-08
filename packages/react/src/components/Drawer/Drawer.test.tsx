@@ -42,3 +42,34 @@ describe('Drawer Suite', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
+
+describe('Drawer overlay behaviour', () => {
+  it('portals to the body so glass ancestors cannot contain it', () => {
+    const { container } = render(
+      <Drawer isOpen onClose={() => {}} title="Portal">
+        Body
+      </Drawer>
+    );
+    expect(container).not.toContainElement(screen.getByRole('dialog'));
+  });
+
+  it('honours closeOnEsc={false}', () => {
+    const handleClose = vi.fn();
+    render(
+      <Drawer isOpen onClose={handleClose} closeOnEsc={false}>
+        Body
+      </Drawer>
+    );
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  it('names the dialog from a non-string title', () => {
+    render(
+      <Drawer isOpen onClose={() => {}} title={<em>Rich title</em>}>
+        Body
+      </Drawer>
+    );
+    expect(screen.getByRole('dialog', { name: 'Rich title' })).toBeInTheDocument();
+  });
+});
