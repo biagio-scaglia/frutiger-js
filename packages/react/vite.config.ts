@@ -24,6 +24,8 @@ export default defineConfig({
     rollupOptions: {
       external: ['react', 'react-dom', 'react/jsx-runtime', '@frutiger.js/core'],
       output: {
+        // Every entry relies on hooks or context, so RSC frameworks must treat it as client code.
+        banner: "'use client';",
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
