@@ -14,9 +14,9 @@ Briefly describe the changes introduced in this pull request and the rationale.
 
 ## Component(s) Affected
 
-- [ ] `@frutiger-js/core`
-- [ ] `@frutiger-js/react`
-- [ ] `@frutiger-js/playground`
+- [ ] `@frutiger.js/core`
+- [ ] `@frutiger.js/react`
+- [ ] `@frutiger.js/playground`
 - [ ] Documentation (`docs/`)
 
 ## Quality Checklist

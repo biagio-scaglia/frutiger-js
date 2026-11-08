@@ -17,10 +17,10 @@ Frutiger.js is structured as an npm monorepo using npm workspaces:
 ```
 frutiger-js/
 ├── packages/
-│   ├── core/         # Pure CSS framework (@frutiger-js/core)
-│   └── react/        # React component library (@frutiger-js/react)
+│   ├── core/         # Pure CSS framework (@frutiger.js/core)
+│   └── react/        # React component library (@frutiger.js/react)
 ├── examples/
-│   └── playground/   # Interactive showcase (@frutiger-js/playground)
+│   └── playground/   # Interactive showcase (@frutiger.js/playground)
 └── docs/             # Technical architecture and component guides
 ```
 
@@ -76,10 +76,10 @@ npm run build
 When proposing or building new components for Frutiger.js:
 
 1. **Authentic Aesthetic**: Embrace translucent acrylic glass (`backdrop-filter`), specular dome highlights, water drops, and nature daylight gradients. Avoid generic flat or dark-mode homogenization.
-2. **Pure CSS Foundation**: Any new visual styles must first live in `@frutiger-js/core` within appropriate `@layer fj.*` cascade layers.
+2. **Pure CSS Foundation**: Any new visual styles must first live in `@frutiger.js/core` within appropriate `@layer fj.*` cascade layers.
 3. **Fluid-First Responsiveness**: Never design for desktop only. Ensure fluid scaling from 320px mobile up to 4K ultrawide with continuous clamp scaling and zero horizontal overflow.
 4. **WCAG 2.1 AA Accessibility**: Minimum 44px touch targets on mobile, high-contrast text tokens, semantic HTML elements, visible focus rings, and full keyboard navigation.
-5. **Zero CSS-in-JS Runtime**: `@frutiger-js/react` components wrap native DOM elements with strict TypeScript types and BEM class names without runtime CSS overhead.
+5. **Zero CSS-in-JS Runtime**: `@frutiger.js/react` components wrap native DOM elements with strict TypeScript types and BEM class names without runtime CSS overhead.
 
 ---
 

@@ -12,7 +12,7 @@ We actively provide security updates for the following versions of **Frutiger.js
 
 ## Reporting a Vulnerability
 
-The Frutiger.js team takes security vulnerabilities seriously. If you believe you have found a security issue in `@frutiger-js/core` or `@frutiger-js/react`, please do **NOT** open a public issue on GitHub.
+The Frutiger.js team takes security vulnerabilities seriously. If you believe you have found a security issue in `@frutiger.js/core` or `@frutiger.js/react`, please do **NOT** open a public issue on GitHub.
 
 Instead, please send an email directly to:
 

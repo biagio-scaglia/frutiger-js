@@ -11,8 +11,8 @@ A clear and concise description of what the bug is.
 
 **Component(s) Involved**
 
-- `@frutiger-js/core` (e.g. `.fj-window`, `.fj-btn`)
-- `@frutiger-js/react` (e.g. `<WindowFrame>`, `<Slider>`)
+- `@frutiger.js/core` (e.g. `.fj-window`, `.fj-btn`)
+- `@frutiger.js/react` (e.g. `<WindowFrame>`, `<Slider>`)
 - Playground / Documentation
 
 **To Reproduce**

@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- `Dropdown`: arrow, Home and End keyboard navigation, plus a `closeOnSelect` prop.
+- `Modal`: `footer` slot. `Drawer`: `closeOnEsc`.
+- `Checkbox`: `indeterminate`. `Progress`: `isIndeterminate`, and `showLabel` on the linear variant.
+- `Dropzone`: `onFilesRejected`. `StartMenu`: `userSubtitle` and `onLock`.
+- `ToastProvider`: auto-dismiss pauses while the stack is hovered or focused.
+- `Avatar`: falls back to initials when the image fails to load.
+- `@frutiger.js/react` is now marked `'use client'` for React Server Components frameworks.
+- CSS for `StatCard` variants and for `Glass` `blur` and `border={false}`, which had no styles.
+
+### Changed
+
+- `Dropdown` closes after an item is chosen. Pass `closeOnSelect={false}` for the old behaviour.
+- `Drawer` renders in a portal on `document.body`.
+- `StartMenu` no longer shows the "Frutiger Aero User" caption or the Lock button by default.
+- `AeroBackgroundFX` and `WaterRipple` turn off, and `GrassField` stops animating, under `prefers-reduced-motion`.
+
+### Fixed
+
+- Focus trap: `tabindex="-1"` controls no longer break Tab wrapping, and nested dialogs no longer fight over focus, Escape or the body scroll lock.
+- `Modal` stays open when a press inside it is released on the backdrop.
+- `Stack direction="row"` was overridden by the column default.
+- `StartMenu` can be closed from the Start orb.
+- `SegmentedControl` moves focus with the selection; it and `Tabs` stay keyboard-reachable with no selection.
+- `Switch`: clicking the visible label toggles it, and non-string labels name the control.
+- `Dropzone` applies `accept` and `multiple` to dropped files and keeps caller event handlers.
+- `Input`, `Textarea` and `Select` merge `aria-describedby`, and `Input` no longer references a hidden helper.
+- `Progress` handles `max={0}` and keeps its size with a `style` prop; `status` applies to the circular variant.
+- `Slider` shows the clamped value and sets `aria-valuetext`. `Tooltip` closes on Escape.
+- `GalleryItem` ignores keys from nested controls. `GalleryGrid` honours `minWidth` without `cols`.
+- `Grid` `minChildWidth` no longer overflows narrow containers. `Navbar` mobile menu ids are unique.
+- `AvatarGroup` applies `size` to its avatars, and `useToast` consumers no longer re-render on every toast.
+
+---
+
 ## [0.1.0] - 2026-09-19
 
 ### Added

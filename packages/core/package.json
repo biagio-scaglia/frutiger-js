@@ -39,7 +39,7 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build",
-    "typecheck": "node -e \"console.log('@frutiger-js/core is CSS-first; no TS check required.')\""
+    "typecheck": "node -e \"console.log('@frutiger.js/core is CSS-first; no TS check required.')\""
   },
   "keywords": [
     "frutiger-aero",

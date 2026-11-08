@@ -21,7 +21,7 @@ Frutiger.js is engineered with a **fluid-first, content-driven, and progressivel
 
 ## 2. Global Breakpoint Tokens
 
-Defined in `@frutiger-js/core/tokens`:
+Defined in `@frutiger.js/core/tokens`:
 
 | Token                 | Value    | Purpose                                                      |
 | --------------------- | -------- | ------------------------------------------------------------ |

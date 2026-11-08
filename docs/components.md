@@ -153,6 +153,20 @@ import { Drawer, Button } from '@frutiger.js/react';
 </Drawer>;
 ```
 
+`Drawer` and `Modal` render in a portal on `document.body`. Both accept `footer`, `closeOnEsc` and `closeOnOverlayClick`. When dialogs are nested, only the innermost one responds to Tab and Escape.
+
+### `Dropdown`
+
+Menu with arrow, Home, End and Escape keyboard support. It closes after an item is chosen and returns focus to the trigger; pass `closeOnSelect={false}` to keep it open, for example for a group of toggles.
+
+### `Progress`
+
+Pass `isIndeterminate` for work of unknown duration; `value` can then be omitted. `showLabel` prints the percentage on both variants.
+
+### `Dropzone`
+
+`accept` and `multiple` also apply to dropped files. Refused files are passed to `onFilesRejected`.
+
 ---
 
 ## 5. Data & Navigation

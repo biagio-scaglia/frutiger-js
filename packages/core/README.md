@@ -86,7 +86,7 @@ import '@frutiger.js/core/utilities';
 
 ## 📦 React Components
 
-Looking for React components? Check out [`@frutiger-js/react`](https://www.npmjs.com/package/@frutiger-js/react) for fully typed, accessible React 18/19 components built on top of `@frutiger-js/core`.
+Looking for React components? Check out [`@frutiger.js/react`](https://www.npmjs.com/package/@frutiger.js/react) for fully typed, accessible React 18/19 components built on top of `@frutiger.js/core`.
 
 ---
 
