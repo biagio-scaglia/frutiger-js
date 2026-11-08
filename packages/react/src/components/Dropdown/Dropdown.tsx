@@ -8,6 +8,8 @@ import {
   cloneElement,
   type HTMLAttributes,
   type ButtonHTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -21,6 +23,8 @@ export interface DropdownProps extends HTMLAttributes<HTMLDivElement> {
   placement?: 'bottom' | 'top';
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Close the menu after an item is chosen. Defaults to true. */
+  closeOnSelect?: boolean;
   className?: string;
 }
 
@@ -31,6 +35,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
   placement = 'bottom',
   isOpen: controlledOpen,
   onOpenChange,
+  closeOnSelect = true,
   className,
   style,
   ...props
@@ -40,7 +45,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const isOpen = isControlled ? controlledOpen : internalOpen;
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
+  const triggerWrapperRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const pendingFocusRef = useRef<'first' | 'last' | null>(null);
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -51,6 +58,24 @@ export const Dropdown: React.FC<DropdownProps> = ({
     },
     [isControlled, onOpenChange]
   );
+
+  const focusTrigger = useCallback(() => {
+    triggerWrapperRef.current
+      ?.querySelector<HTMLElement>('a[href], button:not([disabled]), [tabindex]')
+      ?.focus();
+  }, []);
+
+  const getItems = () =>
+    Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled])') ?? []
+    );
+
+  useEffect(() => {
+    if (!isOpen || !pendingFocusRef.current) return;
+    const items = getItems();
+    items[pendingFocusRef.current === 'first' ? 0 : items.length - 1]?.focus();
+    pendingFocusRef.current = null;
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -63,33 +88,68 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // Captured so an enclosing Modal or Drawer stays open: Escape only closes this menu.
+        e.stopPropagation();
         setOpen(false);
-        triggerRef.current?.focus();
+        focusTrigger();
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('touchstart', handleClickOutside, { passive: true });
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleKeyDown, true);
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown, true);
     };
-  }, [isOpen, setOpen]);
+  }, [isOpen, setOpen, focusTrigger]);
+
+  const handleTriggerKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const edge = e.key === 'ArrowDown' ? 'first' : 'last';
+    if (isOpen) {
+      const items = getItems();
+      items[edge === 'first' ? 0 : items.length - 1]?.focus();
+    } else {
+      pendingFocusRef.current = edge;
+      setOpen(true);
+    }
+  };
+
+  const handleMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Tab') {
+      setOpen(false);
+      return;
+    }
+
+    const items = getItems();
+    if (items.length === 0) return;
+    const current = items.indexOf(document.activeElement as HTMLElement);
+
+    let next: number;
+    if (e.key === 'ArrowDown') next = (current + 1) % items.length;
+    else if (e.key === 'ArrowUp') next = current <= 0 ? items.length - 1 : current - 1;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = items.length - 1;
+    else return;
+
+    e.preventDefault();
+    items[next].focus();
+  };
+
+  const handleMenuClick = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const item = (e.target as HTMLElement).closest('[role^="menuitem"]');
+    if (closeOnSelect && item && !item.hasAttribute('disabled')) {
+      setOpen(false);
+      focusTrigger();
+    }
+  };
 
   const triggerNode = isValidElement(trigger)
     ? cloneElement(trigger as ReactElement<Record<string, unknown>>, {
-        ref: (node: HTMLElement | null) => {
-          triggerRef.current = node;
-          const originalRef = (trigger as ReactElement & { ref?: unknown }).ref;
-          if (typeof originalRef === 'function') {
-            originalRef(node);
-          } else if (originalRef && typeof originalRef === 'object') {
-            (originalRef as { current: HTMLElement | null }).current = node;
-          }
-        },
         'aria-haspopup': 'menu',
         'aria-expanded': isOpen,
       })
@@ -106,12 +166,20 @@ export const Dropdown: React.FC<DropdownProps> = ({
       }}
       {...props}
     >
-      <div className="fj-dropdown__trigger" onClick={() => setOpen(!isOpen)}>
+      <div
+        ref={triggerWrapperRef}
+        className="fj-dropdown__trigger"
+        onClick={() => setOpen(!isOpen)}
+        onKeyDown={handleTriggerKeyDown}
+      >
         {triggerNode}
       </div>
       {isOpen && (
         <div
+          ref={menuRef}
           role="menu"
+          onKeyDown={handleMenuKeyDown}
+          onClick={handleMenuClick}
           className={cn(
             'fj-dropdown__menu',
             align === 'right' ? 'fj-dropdown__menu--right' : 'fj-dropdown__menu--left',
@@ -268,15 +336,17 @@ export const DropdownSelect = <T extends string = string>({
       {options.map(opt => (
         <DropdownItem
           key={opt.value}
+          role="menuitemradio"
+          aria-checked={opt.value === value}
           icon={opt.icon}
           isActive={opt.value === value}
           showCheck
-          onClick={() => {
-            onChange(opt.value);
-            setIsOpen(false);
-          }}
+          onClick={() => onChange(opt.value)}
         >
           {opt.label}
+          {opt.description && (
+            <span className="fj-dropdown__item-description">{opt.description}</span>
+          )}
         </DropdownItem>
       ))}
     </Dropdown>

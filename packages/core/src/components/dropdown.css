@@ -196,4 +196,11 @@
       transform: translateY(0) scale(1);
     }
   }
+
+  .fj-dropdown__item-description {
+    display: block;
+    font-size: var(--fj-font-size-xs);
+    font-weight: 400;
+    opacity: 0.75;
+  }
 }
