@@ -67,3 +67,19 @@ describe('AeroBackgroundFX Component Suite', () => {
     expect(container.firstChild).toBeNull();
   });
 });
+
+describe('AeroBackgroundFX reduced motion', () => {
+  it('renders nothing when the user prefers reduced motion', () => {
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+
+    const { container } = render(<AeroBackgroundFX mode="bubbles" />);
+    expect(container.querySelector('canvas')).toBeNull();
+
+    window.matchMedia = original;
+  });
+});

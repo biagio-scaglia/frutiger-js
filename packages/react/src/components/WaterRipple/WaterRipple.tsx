@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { cn } from '../../utils/cn';
+import { usePrefersReducedMotion } from '../../utils/usePrefersReducedMotion';
 
 export interface WaterRippleProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Whether the interactive click ripples and bubbles are active */
@@ -40,7 +41,7 @@ interface Bubble {
 }
 
 export const WaterRipple: React.FC<WaterRippleProps> = ({
-  enabled = true,
+  enabled: requestedEnabled = true,
   colorScheme = 'sky',
   showBubbles = true,
   ambientBubbles = false,
@@ -49,6 +50,8 @@ export const WaterRipple: React.FC<WaterRippleProps> = ({
   className,
   ...props
 }) => {
+  const reducedMotion = usePrefersReducedMotion();
+  const enabled = requestedEnabled && !reducedMotion;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ripplesRef = useRef<Ripple[]>([]);
   const bubblesRef = useRef<Bubble[]>([]);
@@ -144,6 +147,13 @@ export const WaterRipple: React.FC<WaterRippleProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    if (!enabled) {
+      ripplesRef.current = [];
+      bubblesRef.current = [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
     let dpr = window.devicePixelRatio || 1;
 
     const handleResize = () => {
@@ -165,7 +175,7 @@ export const WaterRipple: React.FC<WaterRippleProps> = ({
       const now = Date.now();
 
       // Ambient bubbles
-      if (ambientBubbles && enabled && now - lastAmbientSpawnRef.current > 1800) {
+      if (ambientBubbles && now - lastAmbientSpawnRef.current > 1800) {
         lastAmbientSpawnRef.current = now;
         const rect = canvas.getBoundingClientRect();
         bubblesRef.current.push({

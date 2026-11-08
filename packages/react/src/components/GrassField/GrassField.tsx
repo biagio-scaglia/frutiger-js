@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { cn } from '../../utils/cn';
+import { usePrefersReducedMotion } from '../../utils/usePrefersReducedMotion';
 
 export interface GrassFieldProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Height of the grass field canvas (e.g. 140 or "160px") */
@@ -50,6 +51,7 @@ export const GrassField: React.FC<GrassFieldProps> = ({
   style,
   ...props
 }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const bladesRef = useRef<Blade[]>([]);
   const mouseRef = useRef<{ x: number; y: number; active: boolean }>({
@@ -308,8 +310,16 @@ export const GrassField: React.FC<GrassFieldProps> = ({
         }
       }
 
-      animFrameRef.current = requestAnimationFrame(render);
+      // With reduced motion the field is painted once per trigger instead of animated.
+      animFrameRef.current = reducedMotion ? null : requestAnimationFrame(render);
     };
+
+    const redrawAfterResize = () => {
+      if (reducedMotion && !animFrameRef.current) {
+        animFrameRef.current = requestAnimationFrame(render);
+      }
+    };
+    window.addEventListener('resize', redrawAfterResize);
 
     if (typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(
@@ -340,13 +350,14 @@ export const GrassField: React.FC<GrassFieldProps> = ({
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', redrawAfterResize);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       observer?.disconnect();
       if (animFrameRef.current) {
         cancelAnimationFrame(animFrameRef.current);
       }
     };
-  }, [getColors, initBlades, interactive, windSpeed]);
+  }, [getColors, initBlades, interactive, windSpeed, reducedMotion]);
 
   // Pointer event handlers for interactive mouse deflection
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { cn } from '../../utils/cn';
+import { usePrefersReducedMotion } from '../../utils/usePrefersReducedMotion';
 
 export type AeroBackgroundFXMode = 'bubbles' | 'aurora' | 'leaves' | 'clouds' | 'none';
 
@@ -36,13 +37,15 @@ interface Particle {
 }
 
 export const AeroBackgroundFX: React.FC<AeroBackgroundFXProps> = ({
-  mode = 'bubbles',
+  mode: requestedMode = 'bubbles',
   colorScheme = 'sky',
   targetRef,
   isFixed = true,
   className,
   ...props
 }) => {
+  const reducedMotion = usePrefersReducedMotion();
+  const mode = reducedMotion ? 'none' : requestedMode;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
   const animFrameRef = useRef<number | null>(null);
@@ -433,10 +436,10 @@ export const AeroBackgroundFX: React.FC<AeroBackgroundFXProps> = ({
           ctx.quadraticCurveTo(0, 0, -r, 0);
           ctx.quadraticCurveTo(0, 0, 0, -r);
           ctx.closePath();
-          ctx.fillStyle = `rgba(255, 255, 255, ${currentOpacity * 0.95})`;
-          ctx.fill();
           ctx.shadowColor = palette.sparkleGlow;
           ctx.shadowBlur = 8;
+          ctx.fillStyle = `rgba(255, 255, 255, ${currentOpacity * 0.95})`;
+          ctx.fill();
         } else if (p.type === 'leaf') {
           // Frutiger Organic Leaf
           const r = p.radius;
