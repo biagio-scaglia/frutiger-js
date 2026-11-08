@@ -1,4 +1,12 @@
-import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import { Toast, ToastProps } from './Toast';
 
 export type ToastPlacement =
@@ -13,6 +21,12 @@ export interface ToastContextType {
   removeToast: (id: string) => void;
 }
 
+interface ToastTimer {
+  handle: ReturnType<typeof setTimeout> | null;
+  startedAt: number;
+  remaining: number;
+}
+
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export interface ToastProviderProps {
@@ -25,12 +39,13 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
   placement = 'top-right',
 }) => {
   const [toasts, setToasts] = useState<ToastProps[]>([]);
-  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const timersRef = useRef<Map<string, ToastTimer>>(new Map());
+  const isPausedRef = useRef(false);
 
   const clearTimer = useCallback((id: string) => {
     const timer = timersRef.current.get(id);
     if (timer) {
-      clearTimeout(timer);
+      if (timer.handle) clearTimeout(timer.handle);
       timersRef.current.delete(id);
     }
   }, []);
@@ -43,10 +58,21 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
     [clearTimer]
   );
 
+  const startTimer = useCallback(
+    (id: string, timer: ToastTimer) => {
+      timer.startedAt = Date.now();
+      timer.handle = setTimeout(() => removeToast(id), timer.remaining);
+    },
+    [removeToast]
+  );
+
   useEffect(() => {
+    const timers = timersRef.current;
     return () => {
-      timersRef.current.forEach(timer => clearTimeout(timer));
-      timersRef.current.clear();
+      timers.forEach(timer => {
+        if (timer.handle) clearTimeout(timer.handle);
+      });
+      timers.clear();
     };
   }, []);
 
@@ -62,22 +88,52 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({
       setToasts(prev => [...prev, newToast]);
 
       if (duration > 0) {
-        const timer = setTimeout(() => {
-          timersRef.current.delete(id);
-          removeToast(id);
-        }, duration);
+        const timer: ToastTimer = { handle: null, startedAt: 0, remaining: duration };
         timersRef.current.set(id, timer);
+        if (!isPausedRef.current) startTimer(id, timer);
       }
 
       return id;
     },
-    [removeToast]
+    [removeToast, startTimer]
   );
 
+  // Hovering or focusing the stack gives people the time they need to read or reach a toast.
+  const pauseTimers = useCallback(() => {
+    isPausedRef.current = true;
+    timersRef.current.forEach(timer => {
+      if (!timer.handle) return;
+      clearTimeout(timer.handle);
+      timer.handle = null;
+      timer.remaining = Math.max(0, timer.remaining - (Date.now() - timer.startedAt));
+    });
+  }, []);
+
+  const resumeTimers = useCallback(() => {
+    isPausedRef.current = false;
+    timersRef.current.forEach((timer, id) => {
+      if (!timer.handle) startTimer(id, timer);
+    });
+  }, [startTimer]);
+
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) resumeTimers();
+  };
+
+  const contextValue = useMemo(() => ({ toast, removeToast }), [toast, removeToast]);
+
   return (
-    <ToastContext.Provider value={{ toast, removeToast }}>
+    <ToastContext.Provider value={contextValue}>
       {children}
-      <div className={`fj-toast-container fj-toast-container--${placement}`}>
+      <div
+        className={`fj-toast-container fj-toast-container--${placement}`}
+        aria-live="polite"
+        aria-relevant="additions"
+        onMouseEnter={pauseTimers}
+        onMouseLeave={resumeTimers}
+        onFocus={pauseTimers}
+        onBlur={handleBlur}
+      >
         {toasts.map(t => (
           <Toast key={t.id} {...t} />
         ))}

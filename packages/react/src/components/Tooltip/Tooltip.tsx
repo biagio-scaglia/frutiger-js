@@ -26,6 +26,21 @@ export const Tooltip: React.FC<TooltipProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isVisible) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        // Captured so dismissing the tooltip does not also close an enclosing dialog.
+        e.stopPropagation();
+        setIsVisible(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => document.removeEventListener('keydown', handleKeyDown, true);
+  }, [isVisible]);
+
   const showTooltip = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
@@ -40,7 +55,11 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
   const trigger = isValidElement(children)
     ? cloneElement(children as React.ReactElement<Record<string, unknown>>, {
-        'aria-describedby': isVisible ? tooltipId : undefined,
+        'aria-describedby':
+          cn(
+            (children.props as Record<string, unknown>)['aria-describedby'],
+            isVisible && tooltipId
+          ) || undefined,
       })
     : children;
 

@@ -64,4 +64,58 @@
     font-weight: var(--fj-font-weight-bold);
     color: var(--fj-color-text);
   }
+
+  .fj-progress-bar__label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: var(--fj-font-weight-bold);
+    color: var(--fj-color-sky-950);
+    text-shadow: 0 0 3px #ffffff;
+  }
+
+  .fj-progress-circle__indicator--success {
+    stroke: var(--fj-color-grass-500);
+  }
+
+  .fj-progress-bar--indeterminate .fj-progress-fill {
+    width: 40%;
+    animation: fj-progress-slide 1.4s ease-in-out infinite;
+  }
+
+  .fj-progress-circle--indeterminate svg {
+    animation: fj-progress-rotate 1s linear infinite;
+  }
+
+  @keyframes fj-progress-slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+
+  @keyframes fj-progress-rotate {
+    from {
+      transform: rotate(-90deg);
+    }
+    to {
+      transform: rotate(270deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fj-progress-bar--indeterminate .fj-progress-fill {
+      animation: none;
+      margin-inline: auto;
+    }
+
+    .fj-progress-circle--indeterminate svg {
+      animation: none;
+    }
+  }
 }
