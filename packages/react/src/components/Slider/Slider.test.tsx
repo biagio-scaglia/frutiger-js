@@ -17,3 +17,15 @@ describe('Slider', () => {
     expect(handleChange).toHaveBeenCalled();
   });
 });
+
+describe('Slider value reporting', () => {
+  it('shows the clamped value the thumb is actually at', () => {
+    render(<Slider min={100} max={200} valueFormat={v => `${v} u`} />);
+    expect(screen.getByText('100 u')).toBeInTheDocument();
+  });
+
+  it('announces the formatted value', () => {
+    render(<Slider aria-label="Volume" defaultValue={30} />);
+    expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', '30%');
+  });
+});

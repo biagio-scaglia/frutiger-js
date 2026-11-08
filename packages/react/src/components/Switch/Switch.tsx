@@ -21,7 +21,6 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
       disabled,
       label,
       onClick,
-      onKeyDown,
       ...props
     },
     ref
@@ -39,20 +38,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
       onClick?.(e);
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-      if (disabled) return;
-      if (e.key === ' ' || e.key === 'Enter') {
-        e.preventDefault();
-        if (!isControlled) {
-          setUncontrolledChecked(!isChecked);
-        }
-        onChange?.(!isChecked);
-      }
-      onKeyDown?.(e);
-    };
-
     return (
-      <div className="fj-switch-label">
+      <label className="fj-switch-label">
         <button
           ref={ref}
           type="button"
@@ -60,18 +47,17 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
           aria-checked={isChecked}
           aria-label={
             ((props as Record<string, unknown>)['aria-label'] as string) ||
-            (typeof label === 'string' ? label : 'Toggle switch')
+            (label ? undefined : 'Toggle switch')
           }
           disabled={disabled}
           className={cn('fj-switch', isChecked && 'fj-switch--checked', className)}
           {...props}
           onClick={handleClick}
-          onKeyDown={handleKeyDown}
         >
           <span className="fj-switch__thumb" />
         </button>
         {label && <span>{label}</span>}
-      </div>
+      </label>
     );
   }
 );

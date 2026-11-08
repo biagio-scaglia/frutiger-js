@@ -12,13 +12,32 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    { className, id, label, error, success, helperText, leftIcon, rightIcon, disabled, ...props },
+    {
+      className,
+      id,
+      label,
+      error,
+      success,
+      helperText,
+      leftIcon,
+      rightIcon,
+      disabled,
+      'aria-describedby': ariaDescribedBy,
+      ...props
+    },
     ref
   ) => {
     const generatedId = useId();
     const inputId = id || generatedId;
     const isError = Boolean(error);
     const isSuccess = Boolean(success);
+    const messageId = error
+      ? `${inputId}-error`
+      : success
+        ? `${inputId}-success`
+        : helperText
+          ? `${inputId}-helper`
+          : undefined;
 
     return (
       <div className="fj-input-wrapper">
@@ -37,9 +56,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-label={
               props['aria-label'] || (!label && props.placeholder ? props.placeholder : undefined)
             }
-            aria-describedby={
-              error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined
-            }
+            aria-describedby={cn(ariaDescribedBy, messageId) || undefined}
             className={cn(
               'fj-input',
               isError && 'fj-input--error',
@@ -62,7 +79,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </span>
         )}
         {!error && success && (
-          <span className="fj-helper-text fj-helper-text--success">{success}</span>
+          <span id={`${inputId}-success`} className="fj-helper-text fj-helper-text--success">
+            {success}
+          </span>
         )}
         {!error && !success && helperText && (
           <span id={`${inputId}-helper`} className="fj-helper-text">

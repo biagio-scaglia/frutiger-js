@@ -61,4 +61,19 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  .fj-checkbox:indeterminate {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    border-color: #0284c7;
+  }
+
+  .fj-checkbox:indeterminate::after {
+    content: '';
+    width: 10px;
+    height: 2.5px;
+    border: none;
+    border-radius: 1px;
+    background: white;
+    transform: none;
+  }
 }

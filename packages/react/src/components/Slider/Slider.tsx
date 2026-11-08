@@ -30,7 +30,11 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
     const inputId = id || (label ? generatedId : undefined);
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = useState(Number(defaultValue));
-    const currentValue = Number(isControlled ? value : uncontrolledValue);
+    // Same clamping the native range input applies, so the visible value always matches the thumb.
+    const currentValue = Math.min(
+      Math.max(Number(isControlled ? value : uncontrolledValue), Number(min)),
+      Number(max)
+    );
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (!isControlled) {
@@ -70,6 +74,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
             aria-valuenow={currentValue}
             aria-valuemin={Number(min)}
             aria-valuemax={Number(max)}
+            aria-valuetext={valueFormat(currentValue)}
             aria-label={
               ((props as Record<string, unknown>)['aria-label'] as string) ||
               (typeof label === 'string' ? label : 'Slider')

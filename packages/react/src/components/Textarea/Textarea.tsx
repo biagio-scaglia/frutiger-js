@@ -8,10 +8,27 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, id, label, error, helperText, disabled, ...props }, ref) => {
+  (
+    {
+      className,
+      id,
+      label,
+      error,
+      helperText,
+      disabled,
+      'aria-describedby': ariaDescribedBy,
+      ...props
+    },
+    ref
+  ) => {
     const generatedId = useId();
     const textareaId = id || generatedId;
     const isError = Boolean(error);
+    const messageId = error
+      ? `${textareaId}-error`
+      : helperText
+        ? `${textareaId}-helper`
+        : undefined;
 
     return (
       <div className="fj-input-wrapper">
@@ -28,9 +45,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-label={
             props['aria-label'] || (!label && props.placeholder ? props.placeholder : undefined)
           }
-          aria-describedby={
-            error ? `${textareaId}-error` : helperText ? `${textareaId}-helper` : undefined
-          }
+          aria-describedby={cn(ariaDescribedBy, messageId) || undefined}
           className={cn('fj-textarea', isError && 'fj-textarea--error', className)}
           {...props}
         />

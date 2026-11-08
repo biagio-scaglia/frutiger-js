@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect } from 'vitest';
@@ -22,5 +23,16 @@ describe('Checkbox', () => {
   it('is disabled when disabled prop is provided', () => {
     render(<Checkbox label="Disabled option" disabled />);
     expect(screen.getByLabelText(/disabled option/i)).toBeDisabled();
+  });
+});
+
+describe('Checkbox indeterminate', () => {
+  it('mirrors the prop to the DOM property and still forwards the ref', () => {
+    const ref = createRef<HTMLInputElement>();
+    const { rerender } = render(<Checkbox ref={ref} indeterminate />);
+    expect(ref.current?.indeterminate).toBe(true);
+
+    rerender(<Checkbox ref={ref} indeterminate={false} />);
+    expect(ref.current?.indeterminate).toBe(false);
   });
 });

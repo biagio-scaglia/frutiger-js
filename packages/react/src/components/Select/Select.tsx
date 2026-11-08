@@ -16,10 +16,25 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className, id, label, error, helperText, options, children, disabled, ...props }, ref) => {
+  (
+    {
+      className,
+      id,
+      label,
+      error,
+      helperText,
+      options,
+      children,
+      disabled,
+      'aria-describedby': ariaDescribedBy,
+      ...props
+    },
+    ref
+  ) => {
     const generatedId = useId();
     const selectId = id || generatedId;
     const isError = Boolean(error);
+    const messageId = error ? `${selectId}-error` : helperText ? `${selectId}-helper` : undefined;
 
     return (
       <div className="fj-input-wrapper">
@@ -42,9 +57,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                   ? 'Select option'
                   : undefined)
             }
-            aria-describedby={
-              error ? `${selectId}-error` : helperText ? `${selectId}-helper` : undefined
-            }
+            aria-describedby={cn(ariaDescribedBy, messageId) || undefined}
             className={cn('fj-select', className)}
             {...props}
           >

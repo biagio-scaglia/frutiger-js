@@ -13,6 +13,29 @@ export interface DropzoneProps extends Omit<
   multiple?: boolean;
   disabled?: boolean;
   onFilesSelected?: (files: FileList) => void;
+  /** Dropped files refused because of `accept` or `multiple`. */
+  onFilesRejected?: (files: File[]) => void;
+}
+
+function matchesAccept(file: File, accept: string): boolean {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+
+  return accept
+    .split(',')
+    .map(token => token.trim().toLowerCase())
+    .filter(Boolean)
+    .some(token => {
+      if (token.startsWith('.')) return name.endsWith(token);
+      if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
+      return type === token;
+    });
+}
+
+function toFileList(files: File[]): FileList {
+  const transfer = new DataTransfer();
+  files.forEach(file => transfer.items.add(file));
+  return transfer.files;
 }
 
 export const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
@@ -26,7 +49,12 @@ export const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
       multiple = false,
       disabled = false,
       onFilesSelected,
+      onFilesRejected,
       onKeyDown,
+      onClick,
+      onDragEnter,
+      onDragLeave,
+      onDragOver,
       ...props
     },
     ref
@@ -39,17 +67,34 @@ export const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
       e.preventDefault();
       e.stopPropagation();
       if (!disabled) setIsDragActive(true);
+      onDragEnter?.(e);
     };
 
     const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
       e.preventDefault();
       e.stopPropagation();
       setIsDragActive(false);
+      onDragLeave?.(e);
     };
 
     const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
       e.preventDefault();
       e.stopPropagation();
+      onDragOver?.(e);
+    };
+
+    // The native picker enforces `accept` and `multiple`; a drop has to do it here.
+    const deliverDroppedFiles = (dropped: FileList) => {
+      const all = Array.from(dropped);
+      const matching = accept ? all.filter(file => matchesAccept(file, accept)) : all;
+      const accepted = multiple ? matching : matching.slice(0, 1);
+
+      const rejected = all.filter(file => !accepted.includes(file));
+      if (rejected.length > 0) onFilesRejected?.(rejected);
+
+      if (accepted.length > 0) {
+        onFilesSelected?.(rejected.length > 0 ? toFileList(accepted) : dropped);
+      }
     };
 
     const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -60,7 +105,7 @@ export const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
         // Prevent the overlay file input from also firing change for the same drop
         dropHandledRef.current = true;
-        onFilesSelected?.(e.dataTransfer.files);
+        deliverDroppedFiles(e.dataTransfer.files);
         window.setTimeout(() => {
           dropHandledRef.current = false;
         }, 0);
@@ -81,6 +126,11 @@ export const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
     const openFilePicker = () => {
       if (disabled) return;
       inputRef.current?.click();
+    };
+
+    const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+      openFilePicker();
+      onClick?.(e);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -111,7 +161,7 @@ export const Dropzone = forwardRef<HTMLDivElement, DropzoneProps>(
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         onKeyDown={handleKeyDown}
-        onClick={openFilePicker}
+        onClick={handleClick}
       >
         <input
           ref={inputRef}
