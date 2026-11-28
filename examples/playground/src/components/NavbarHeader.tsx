@@ -160,200 +160,136 @@ export const NavbarHeader: React.FC<NavbarHeaderProps> = React.memo(
                 </Dropdown>
               )}
 
-              {/* Desktop-Only Aero Cursor Selector */}
-              {onSelectCursorMode && (
-                <div className="fj-hide-mobile">
-                  <Dropdown
-                    align="right"
-                    trigger={
-                      <Button
-                        variant="glass"
-                        size="sm"
-                        leftIcon={
-                          cursorMode === 'bubble' ? (
-                            <IconBubble size={14} />
-                          ) : cursorMode === 'cyber' ? (
-                            <IconAeroOrb size={14} />
-                          ) : cursorMode === 'crystal' ? (
-                            <IconSparkles size={14} />
-                          ) : cursorMode === 'nature' ? (
-                            <IconLeaf size={14} />
-                          ) : cursorMode === 'classic' ? (
-                            <IconSun size={14} />
-                          ) : cursorMode === 'default' ? (
-                            <IconMonitor size={14} />
-                          ) : (
-                            <IconWater size={14} />
-                          )
-                        }
-                        title="Select Desktop Cursor Style"
-                        style={{ minWidth: 0, paddingInline: '0.65rem' }}
-                      >
-                        Cursor:{' '}
-                        {cursorMode === 'droplet'
-                          ? 'Droplet'
-                          : cursorMode === 'bubble'
-                            ? 'Bubble'
-                            : cursorMode === 'cyber'
-                              ? 'Cyber'
-                              : cursorMode === 'crystal'
-                                ? 'Crystal'
-                                : cursorMode === 'nature'
-                                  ? 'Emerald'
-                                  : cursorMode === 'classic'
-                                    ? 'Classic'
-                                    : 'Default'}{' '}
-                        ▾
-                      </Button>
-                    }
-                  >
-                    <DropdownHeader>Desktop Cursor Style</DropdownHeader>
-                    <DropdownItem
-                      icon={<IconWater size={16} />}
-                      isActive={cursorMode === 'droplet'}
-                      showCheck
-                      onClick={() => onSelectCursorMode('droplet')}
-                    >
-                      Aero Water Droplet
-                    </DropdownItem>
-                    <DropdownItem
-                      icon={<IconBubble size={16} />}
-                      isActive={cursorMode === 'bubble'}
-                      showCheck
-                      onClick={() => onSelectCursorMode('bubble')}
-                    >
-                      Iridescent Soap Bubble
-                    </DropdownItem>
-                    <DropdownItem
-                      icon={<IconAeroOrb size={16} />}
-                      isActive={cursorMode === 'cyber'}
-                      showCheck
-                      onClick={() => onSelectCursorMode('cyber')}
-                    >
-                      Cyber Aurora Plasma
-                    </DropdownItem>
-                    <DropdownItem
-                      icon={<IconSparkles size={16} />}
-                      isActive={cursorMode === 'crystal'}
-                      showCheck
-                      onClick={() => onSelectCursorMode('crystal')}
-                    >
-                      Specular Crystal
-                    </DropdownItem>
-                    <DropdownItem
-                      icon={<IconLeaf size={16} />}
-                      isActive={cursorMode === 'nature'}
-                      showCheck
-                      onClick={() => onSelectCursorMode('nature')}
-                    >
-                      Biosphere Emerald
-                    </DropdownItem>
-                    <DropdownItem
-                      icon={<IconSun size={16} />}
-                      isActive={cursorMode === 'classic'}
-                      showCheck
-                      onClick={() => onSelectCursorMode('classic')}
-                    >
-                      Classic Web 2.0
-                    </DropdownItem>
-                    <DropdownItem
-                      icon={<IconMonitor size={16} />}
-                      isActive={cursorMode === 'default'}
-                      showCheck
-                      onClick={() => onSelectCursorMode('default')}
-                    >
-                      System Native
-                    </DropdownItem>
-                  </Dropdown>
-                </div>
-              )}
-
-              {/* Ambient FX Selector Dropdown */}
-              {onSelectAmbientFXMode ? (
+              {/* Unified Effects Selector Dropdown (Ambient FX + Desktop Cursor) */}
+              {(onSelectAmbientFXMode || onSelectCursorMode) && (
                 <Dropdown
                   align="right"
                   trigger={
                     <Button
                       variant={ambientFXMode !== 'none' ? 'aero' : 'glass'}
                       size="sm"
-                      leftIcon={
-                        ambientFXMode === 'aurora' ? (
-                          <IconSparkles size={14} />
-                        ) : ambientFXMode === 'leaves' ? (
-                          <IconLeaf size={14} />
-                        ) : ambientFXMode === 'clouds' ? (
-                          <IconCloud size={14} />
-                        ) : ambientFXMode === 'none' ? (
-                          <IconClose size={14} />
-                        ) : (
-                          <IconWater size={14} />
-                        )
-                      }
-                      title="Select Ambient Environmental FX"
+                      leftIcon={<IconSparkles size={14} />}
+                      title="Configure Ambient FX & Desktop Cursor"
                       style={{ minWidth: 0, paddingInline: '0.65rem' }}
                     >
-                      <span className="fj-hide-mobile">
-                        FX:{' '}
-                        {ambientFXMode === 'bubbles'
-                          ? 'Bubbles'
-                          : ambientFXMode === 'aurora'
-                            ? 'Aurora'
-                            : ambientFXMode === 'leaves'
-                              ? 'Leaves'
-                              : ambientFXMode === 'clouds'
-                                ? 'Clouds'
-                                : 'Off'}{' '}
-                        ▾
-                      </span>
+                      <span className="fj-hide-mobile">Effects ▾</span>
                       <span className="fj-hide-desktop" style={{ fontSize: '0.75rem' }}>
-                        {ambientFXMode !== 'none' ? 'FX' : 'OFF'}
+                        FX
                       </span>
                     </Button>
                   }
                 >
-                  <DropdownHeader>Ambient Background FX</DropdownHeader>
-                  <DropdownItem
-                    icon={<IconWater size={16} />}
-                    isActive={ambientFXMode === 'bubbles'}
-                    showCheck
-                    onClick={() => onSelectAmbientFXMode('bubbles')}
-                  >
-                    Water Bubbles & Ripples
-                  </DropdownItem>
-                  <DropdownItem
-                    icon={<IconSparkles size={16} />}
-                    isActive={ambientFXMode === 'aurora'}
-                    showCheck
-                    onClick={() => onSelectAmbientFXMode('aurora')}
-                  >
-                    Aurora & Sunbeams
-                  </DropdownItem>
-                  <DropdownItem
-                    icon={<IconLeaf size={16} />}
-                    isActive={ambientFXMode === 'leaves'}
-                    showCheck
-                    onClick={() => onSelectAmbientFXMode('leaves')}
-                  >
-                    Floating Botanical Leaves
-                  </DropdownItem>
-                  <DropdownItem
-                    icon={<IconCloud size={16} />}
-                    isActive={ambientFXMode === 'clouds'}
-                    showCheck
-                    onClick={() => onSelectAmbientFXMode('clouds')}
-                  >
-                    Drifting Aero Clouds
-                  </DropdownItem>
-                  <DropdownItem
-                    icon={<IconClose size={16} />}
-                    isActive={ambientFXMode === 'none'}
-                    showCheck
-                    onClick={() => onSelectAmbientFXMode('none')}
-                  >
-                    Disable FX
-                  </DropdownItem>
+                  {onSelectAmbientFXMode && (
+                    <>
+                      <DropdownHeader>Ambient Background FX</DropdownHeader>
+                      <DropdownItem
+                        icon={<IconWater size={16} />}
+                        isActive={ambientFXMode === 'bubbles'}
+                        showCheck
+                        onClick={() => onSelectAmbientFXMode('bubbles')}
+                      >
+                        Water Bubbles &amp; Ripples
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconSparkles size={16} />}
+                        isActive={ambientFXMode === 'aurora'}
+                        showCheck
+                        onClick={() => onSelectAmbientFXMode('aurora')}
+                      >
+                        Aurora &amp; Sunbeams
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconLeaf size={16} />}
+                        isActive={ambientFXMode === 'leaves'}
+                        showCheck
+                        onClick={() => onSelectAmbientFXMode('leaves')}
+                      >
+                        Floating Botanical Leaves
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconCloud size={16} />}
+                        isActive={ambientFXMode === 'clouds'}
+                        showCheck
+                        onClick={() => onSelectAmbientFXMode('clouds')}
+                      >
+                        Drifting Aero Clouds
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconClose size={16} />}
+                        isActive={ambientFXMode === 'none'}
+                        showCheck
+                        onClick={() => onSelectAmbientFXMode('none')}
+                      >
+                        Disable Ambient FX
+                      </DropdownItem>
+                    </>
+                  )}
+                  {onSelectCursorMode && (
+                    <>
+                      {onSelectAmbientFXMode && <DropdownDivider />}
+                      <DropdownHeader>Desktop Cursor Style</DropdownHeader>
+                      <DropdownItem
+                        icon={<IconWater size={16} />}
+                        isActive={cursorMode === 'droplet'}
+                        showCheck
+                        onClick={() => onSelectCursorMode('droplet')}
+                      >
+                        Aero Water Droplet
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconBubble size={16} />}
+                        isActive={cursorMode === 'bubble'}
+                        showCheck
+                        onClick={() => onSelectCursorMode('bubble')}
+                      >
+                        Iridescent Soap Bubble
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconAeroOrb size={16} />}
+                        isActive={cursorMode === 'cyber'}
+                        showCheck
+                        onClick={() => onSelectCursorMode('cyber')}
+                      >
+                        Cyber Aurora Plasma
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconSparkles size={16} />}
+                        isActive={cursorMode === 'crystal'}
+                        showCheck
+                        onClick={() => onSelectCursorMode('crystal')}
+                      >
+                        Specular Crystal
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconLeaf size={16} />}
+                        isActive={cursorMode === 'nature'}
+                        showCheck
+                        onClick={() => onSelectCursorMode('nature')}
+                      >
+                        Biosphere Emerald
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconSun size={16} />}
+                        isActive={cursorMode === 'classic'}
+                        showCheck
+                        onClick={() => onSelectCursorMode('classic')}
+                      >
+                        Classic Web 2.0
+                      </DropdownItem>
+                      <DropdownItem
+                        icon={<IconMonitor size={16} />}
+                        isActive={cursorMode === 'default'}
+                        showCheck
+                        onClick={() => onSelectCursorMode('default')}
+                      >
+                        System Native
+                      </DropdownItem>
+                    </>
+                  )}
                 </Dropdown>
-              ) : onToggleWaterRipple ? (
+              )}
+
+              {!onSelectAmbientFXMode && onToggleWaterRipple && (
                 <Button
                   variant={isWaterRippleEnabled ? 'aero' : 'glass'}
                   size="sm"
@@ -369,7 +305,7 @@ export const NavbarHeader: React.FC<NavbarHeaderProps> = React.memo(
                     {isWaterRippleEnabled ? 'FX' : 'OFF'}
                   </span>
                 </Button>
-              ) : null}
+              )}
 
               <span className="fj-hide-mobile">
                 <Avatar name="Biagio Scaglia" size="sm" />
@@ -413,40 +349,65 @@ export const NavbarHeader: React.FC<NavbarHeaderProps> = React.memo(
           >
             Components
           </NavLink>
-          <NavLink
-            href="#components"
-            isActive={activeNav === 'icons'}
-            onClick={() => {
-              onNavClick('icons');
-              onExploreIcons();
-            }}
+          <Dropdown
+            trigger={
+              <button
+                type="button"
+                className={`fj-navbar__link ${
+                  ['icons', 'responsive-lab', 'tokens', 'creator'].includes(activeNav)
+                    ? 'fj-navbar__link--active'
+                    : ''
+                }`}
+              >
+                Explore ▾
+              </button>
+            }
           >
-            Aero Icons
-          </NavLink>
-          <NavLink
-            href="#responsive-lab"
-            isActive={activeNav === 'responsive-lab'}
-            onClick={() => {
-              onNavClick('responsive-lab');
-              onExploreResponsive();
-            }}
-          >
-            Responsive Lab
-          </NavLink>
-          <NavLink
-            href="#tokens"
-            isActive={activeNav === 'tokens'}
-            onClick={() => onNavClick('tokens')}
-          >
-            Tokens
-          </NavLink>
-          <NavLink
-            href="#creator"
-            isActive={activeNav === 'creator'}
-            onClick={() => onNavClick('creator')}
-          >
-            Biagio Scaglia
-          </NavLink>
+            <DropdownHeader>Showcase &amp; Labs</DropdownHeader>
+            <DropdownItem
+              icon={<IconSparkles size={16} />}
+              isActive={activeNav === 'icons'}
+              onClick={() => {
+                onNavClick('icons');
+                onExploreIcons();
+                window.location.hash = '#components';
+              }}
+            >
+              Aero Icons
+            </DropdownItem>
+            <DropdownItem
+              icon={<IconMonitor size={16} />}
+              isActive={activeNav === 'responsive-lab'}
+              onClick={() => {
+                onNavClick('responsive-lab');
+                onExploreResponsive();
+                window.location.hash = '#components';
+              }}
+            >
+              Responsive Lab
+            </DropdownItem>
+            <DropdownItem
+              icon={<IconAeroOrb size={16} />}
+              isActive={activeNav === 'tokens'}
+              onClick={() => {
+                onNavClick('tokens');
+                window.location.hash = '#tokens';
+              }}
+            >
+              Design Tokens
+            </DropdownItem>
+            <DropdownDivider />
+            <DropdownItem
+              icon={<IconStar size={16} />}
+              isActive={activeNav === 'creator'}
+              onClick={() => {
+                onNavClick('creator');
+                window.location.hash = '#creator';
+              }}
+            >
+              Biagio Scaglia
+            </DropdownItem>
+          </Dropdown>
         </Navbar>
       </header>
     );
