@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import {
   Container,
   Stack,
@@ -28,6 +28,9 @@ import {
   AeroBackgroundFXMode,
   AeroCursor,
   AeroCursorMode,
+  FRUTIGER_THEMES,
+  FrutigerThemeName,
+  applyFrutigerTheme,
   useToast,
 } from '@frutiger.js/react';
 
@@ -36,6 +39,7 @@ import { NavbarHeader } from './components/NavbarHeader';
 import { HeroSection } from './components/HeroSection';
 import { AeroWidgetsSection } from './components/AeroWidgetsSection';
 import { AeroPrimitivesTab } from './components/AeroPrimitivesTab';
+import { ThemesGalleryModal } from './components/ThemesGalleryModal';
 import { FooterSection } from './components/FooterSection';
 
 // Lazy-loaded secondary tabs & modules for high-speed bundle splitting
@@ -120,8 +124,53 @@ export default function App() {
   const [sliderGainVal, setSliderGainVal] = useState(74);
   const [cursorMode, setCursorMode] = useState<AeroCursorMode>('droplet');
   const [ambientFXMode, setAmbientFXMode] = useState<AeroBackgroundFXMode>('bubbles');
+  const [isThemesModalOpen, setIsThemesModalOpen] = useState(false);
+  const [activeTheme, setActiveTheme] = useState<FrutigerThemeName>(() => {
+    if (typeof window === 'undefined') return 'aero';
+    const saved = window.localStorage.getItem('fj-playground-theme');
+    return FRUTIGER_THEMES.some(t => t.id === saved) ? (saved as FrutigerThemeName) : 'aero';
+  });
 
   const { toast } = useToast();
+
+  useEffect(() => {
+    applyFrutigerTheme(activeTheme);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('fj-playground-theme', activeTheme);
+    }
+  }, [activeTheme]);
+
+  const handleSelectTheme = (theme: FrutigerThemeName) => {
+    setActiveTheme(theme);
+    playAeroClick(sliderGainVal);
+    const meta = FRUTIGER_THEMES.find(t => t.id === theme) ?? FRUTIGER_THEMES[0];
+    toast({
+      title: `Theme: ${meta.name}`,
+      description: meta.tagline,
+      variant: 'info',
+      icon: <IconSparkles size={18} />,
+    });
+  };
+
+  const handleCopyThemeSnippet = (label: string, code: string) => {
+    playAeroClick(sliderGainVal);
+    navigator.clipboard.writeText(code);
+    toast({
+      title: `Copied ${label}`,
+      description: code,
+      variant: 'success',
+      icon: <IconSparkles size={18} />,
+    });
+  };
+
+  const fxColorScheme =
+    activeTheme === 'meadow'
+      ? 'emerald'
+      : activeTheme === 'sunset'
+        ? 'sunset'
+        : activeTheme === 'vista'
+          ? 'gloss'
+          : 'sky';
 
   const handleSelectAmbientFXMode = (mode: AeroBackgroundFXMode) => {
     setAmbientFXMode(mode);
@@ -257,7 +306,7 @@ export default function App() {
   return (
     <div className="fj-bg-aero" style={{ minHeight: '100vh' }}>
       {/* Interactive Aero Environmental Background FX (Bubbles, Aurora, Leaves, Clouds) */}
-      <AeroBackgroundFX mode={ambientFXMode} colorScheme="sky" />
+      <AeroBackgroundFX mode={ambientFXMode} colorScheme={fxColorScheme} />
 
       {/* Custom Aero Cursor (Desktop Only) */}
       <AeroCursor mode={cursorMode} />
@@ -266,6 +315,9 @@ export default function App() {
       <NavbarHeader
         activeNav={activeNav}
         onNavClick={setActiveNav}
+        activeTheme={activeTheme}
+        onSelectTheme={handleSelectTheme}
+        onOpenThemesGallery={() => setIsThemesModalOpen(true)}
         ambientFXMode={ambientFXMode}
         onSelectAmbientFXMode={handleSelectAmbientFXMode}
         cursorMode={cursorMode}
@@ -504,6 +556,15 @@ export default function App() {
           </Field>
         </Stack>
       </Drawer>
+
+      {/* Bootswatch-style Themes Gallery & CDN Modal */}
+      <ThemesGalleryModal
+        isOpen={isThemesModalOpen}
+        onClose={() => setIsThemesModalOpen(false)}
+        activeTheme={activeTheme}
+        onSelectTheme={handleSelectTheme}
+        onCopySnippet={handleCopyThemeSnippet}
+      />
 
       {/* Footer */}
       <FooterSection />
