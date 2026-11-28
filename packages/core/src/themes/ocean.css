@@ -1,0 +1,57 @@
+@layer fj.themes {
+  /* ==========================================================================
+     Ocean — Deep Marine Crystal, Vivid Azure & Abyssal Glass
+     ========================================================================== */
+  :root,
+  [data-fj-theme='ocean'] {
+    --fj-theme-wallpaper: linear-gradient(
+      180deg,
+      #0c4a6e 0%,
+      #0369a1 30%,
+      #0284c7 62%,
+      #0ea5e9 85%,
+      #99f6e4 100%
+    );
+    --fj-theme-wallpaper-overlay:
+      radial-gradient(
+        ellipse at 50% 0%,
+        rgba(186, 230, 253, 0.65) 0%,
+        rgba(14, 165, 233, 0.25) 45%,
+        transparent 75%
+      ),
+      radial-gradient(circle at 18% 82%, rgba(45, 212, 191, 0.35) 0%, transparent 50%),
+      radial-gradient(circle at 82% 78%, rgba(37, 99, 235, 0.35) 0%, transparent 55%);
+
+    --fj-color-background: #eff6ff;
+    --fj-color-background-surface: rgba(239, 246, 255, 0.88);
+    --fj-color-background-elevated: rgba(255, 255, 255, 0.96);
+    --fj-color-background-overlay: rgba(8, 47, 73, 0.5);
+
+    --fj-color-text: #082f49;
+    --fj-color-text-muted: #1e3a8a;
+    --fj-color-text-inverse: #ffffff;
+
+    --fj-color-border: rgba(147, 197, 253, 0.85);
+    --fj-color-border-subtle: rgba(219, 234, 254, 0.8);
+    --fj-color-border-strong: #1d4ed8;
+
+    --fj-color-primary: #1d4ed8;
+    --fj-color-primary-hover: #1e40af;
+    --fj-color-primary-active: #1e3a8a;
+    --fj-color-primary-light: #dbeafe;
+
+    --fj-color-secondary: #0891b2;
+    --fj-color-secondary-hover: #0e7490;
+    --fj-color-secondary-active: #155e75;
+    --fj-color-secondary-light: #cffafe;
+
+    --fj-ring-color: rgba(37, 99, 235, 0.5);
+
+    --fj-surface-glass-bg: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(191, 219, 254, 0.62) 100%
+    );
+    --fj-surface-glow-color: rgba(37, 99, 235, 0.42);
+  }
+}
