@@ -75,6 +75,30 @@ import { AeroSurface, Glass, Gloss, Bevel, Glow, Reflection } from '@frutiger.js
 
 ---
 
+## 🎨 Bootswatch-Style Themes
+
+Frutiger.js includes 6 built-in themes (`aero`, `ocean`, `meadow`, `sunset`, `vista`, `windows7`) accessible via drop-in CSS files, CDN `<link>` tags, `data-fj-theme` attributes, or React helpers:
+
+```tsx
+// 1. Drop-in CSS theme (Bootswatch style)
+import '@frutiger.js/core/styles.css';
+import '@frutiger.js/core/themes/ocean.css';
+
+// 2. Or switch at runtime via React helpers
+import { FRUTIGER_THEMES, applyFrutigerTheme } from '@frutiger.js/react';
+
+applyFrutigerTheme('meadow');
+```
+
+```html
+<!-- 3. Or load directly via CDN / HTML attribute -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/styles.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/themes/sunset.css" />
+<!-- Or with styles.css alone: <html data-fj-theme="windows7"> -->
+```
+
+---
+
 ## 🧱 Component Suite (45+ Components & Primitives)
 
 | Category                  | Components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
