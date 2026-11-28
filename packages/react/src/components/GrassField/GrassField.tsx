@@ -149,21 +149,38 @@ export const GrassField: React.FC<GrassFieldProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let dpr = window.devicePixelRatio || 1;
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let lastRenderTime = 0;
+    const colors = getColors();
+    let layerGrads: [CanvasGradient, CanvasGradient, CanvasGradient] | null = null;
+
+    const buildLayerGradients = (h: number) => {
+      const makeGrad = (stops: string[]) => {
+        const g = ctx.createLinearGradient(0, h, 0, 0);
+        g.addColorStop(0, stops[0]);
+        g.addColorStop(1, stops[1]);
+        return g;
+      };
+      layerGrads = [makeGrad(colors.back), makeGrad(colors.mid), makeGrad(colors.front)];
+    };
 
     const handleResize = () => {
-      dpr = window.devicePixelRatio || 1;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
       ctx.scale(dpr, dpr);
-      initBlades(rect.width, rect.height);
+      buildLayerGradients(canvasHeight);
+      initBlades(canvasWidth, canvasHeight);
     };
 
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    const colors = getColors();
     const windSpeedFactor = windSpeed === 'calm' ? 0.001 : windSpeed === 'windy' ? 0.0045 : 0.0025;
     const windStrength = windSpeed === 'calm' ? 8 : windSpeed === 'windy' ? 26 : 16;
 
@@ -177,14 +194,19 @@ export const GrassField: React.FC<GrassFieldProps> = ({
         return;
       }
 
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width;
-      const cHeight = rect.height;
+      const mouse = mouseRef.current;
+      if (!reducedMotion && !mouse.active && time - lastRenderTime < 32) {
+        animFrameRef.current = requestAnimationFrame(render);
+        return;
+      }
+      lastRenderTime = time;
+
+      const width = canvasWidth;
+      const cHeight = canvasHeight;
 
       ctx.clearRect(0, 0, width, cHeight);
 
       const elapsed = time - startTime;
-      const mouse = mouseRef.current;
 
       const blades = bladesRef.current;
       for (let i = 0; i < blades.length; i++) {
@@ -219,19 +241,14 @@ export const GrassField: React.FC<GrassFieldProps> = ({
         const ctrlX = b.x + b.currentLean * 0.45;
         const ctrlY = cHeight - b.height * 0.55;
 
-        // Color gradient per layer
-        const colorStops = b.layer === 0 ? colors.back : b.layer === 1 ? colors.mid : colors.front;
-        const grad = ctx.createLinearGradient(b.x, cHeight, tipX, tipY);
-        grad.addColorStop(0, colorStops[0]);
-        grad.addColorStop(1, colorStops[1]);
-
+        // Reuse cached gradient per layer instead of allocating per blade per frame
         ctx.beginPath();
         ctx.moveTo(b.x - b.width * 0.5, cHeight);
         ctx.quadraticCurveTo(ctrlX - b.width * 0.25, ctrlY, tipX, tipY);
         ctx.quadraticCurveTo(ctrlX + b.width * 0.25, ctrlY, b.x + b.width * 0.5, cHeight);
         ctx.closePath();
 
-        ctx.fillStyle = grad;
+        ctx.fillStyle = layerGrads ? layerGrads[b.layer] : colors.front[1];
         ctx.fill();
 
         // Top specular ridge highlight on front layer
