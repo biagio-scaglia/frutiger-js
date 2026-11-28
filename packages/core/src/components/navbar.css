@@ -49,14 +49,8 @@
     list-style: none;
     flex-wrap: nowrap;
     min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
     margin: 0;
     padding: 0;
-  }
-
-  .fj-navbar__nav::-webkit-scrollbar {
-    display: none;
   }
 
   .fj-navbar__link {
