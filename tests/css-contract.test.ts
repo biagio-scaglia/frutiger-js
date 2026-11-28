@@ -26,4 +26,16 @@ describe('CSS backing for React props', () => {
   it('disables the new indeterminate animations for reduced motion', () => {
     expect(css('components/progress.css')).toMatch(/prefers-reduced-motion: reduce/);
   });
+
+  it.each(['aero', 'ocean', 'meadow', 'sunset', 'vista', 'windows7'])(
+    'provides Bootswatch-style standalone theme CSS for %s',
+    theme => {
+      const themeCss = css(`themes/${theme}.css`);
+      expect(themeCss).toContain(`@layer fj.themes`);
+      expect(themeCss).toContain(`[data-fj-theme='${theme}']`);
+      expect(themeCss).toContain('--fj-theme-wallpaper');
+      const distThemePath = path.resolve(__dirname, `../packages/core/dist/themes/${theme}.css`);
+      expect(fs.existsSync(distThemePath)).toBe(true);
+    }
+  );
 });
