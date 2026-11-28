@@ -114,7 +114,7 @@ export const NavbarHeader: React.FC<NavbarHeaderProps> = React.memo(
                       title="Switch Frutiger.js Theme"
                       style={{ minWidth: 0, paddingInline: '0.65rem' }}
                     >
-                      <span className="fj-hide-mobile">Theme: {currentThemeMeta.name} ▾</span>
+                      <span className="fj-hide-mobile">{currentThemeMeta.name} ▾</span>
                       <span className="fj-hide-desktop" style={{ fontSize: '0.75rem' }}>
                         Theme
                       </span>
