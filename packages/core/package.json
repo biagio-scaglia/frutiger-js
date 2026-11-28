@@ -34,7 +34,9 @@
     "./tokens": "./src/tokens/index.css",
     "./components": "./src/components/index.css",
     "./utilities": "./src/utilities/utilities.css",
-    "./themes/*": "./src/themes/*.css"
+    "./themes/*.css": "./dist/themes/*.css",
+    "./themes/*": "./src/themes/*.css",
+    "./dist/themes/*": "./dist/themes/*"
   },
   "scripts": {
     "dev": "vite build --watch",
