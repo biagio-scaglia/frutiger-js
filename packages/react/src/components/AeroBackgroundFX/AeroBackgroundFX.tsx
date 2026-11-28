@@ -236,13 +236,18 @@ export const AeroBackgroundFX: React.FC<AeroBackgroundFXProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let dpr = window.devicePixelRatio || 1;
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let lastRenderTime = 0;
 
     const handleResize = () => {
-      dpr = window.devicePixelRatio || 1;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
       ctx.scale(dpr, dpr);
     };
 
@@ -251,12 +256,23 @@ export const AeroBackgroundFX: React.FC<AeroBackgroundFXProps> = ({
     const palette = getPalette();
 
     const render = () => {
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
+      if (document.hidden) {
+        animFrameRef.current = null;
+        return;
+      }
+
+      const now = Date.now();
+      const hasInteractiveRipple = particlesRef.current.some(p => p.type === 'ripple');
+      if (!hasInteractiveRipple && now - lastRenderTime < 32) {
+        animFrameRef.current = requestAnimationFrame(render);
+        return;
+      }
+      lastRenderTime = now;
+
+      const width = canvasWidth;
+      const height = canvasHeight;
 
       ctx.clearRect(0, 0, width, height);
-      const now = Date.now();
 
       // Ambient generator
       if (
