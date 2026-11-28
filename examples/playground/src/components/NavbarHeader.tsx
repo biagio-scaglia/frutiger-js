@@ -17,8 +17,11 @@ import {
   Dropdown,
   DropdownItem,
   DropdownHeader,
+  DropdownDivider,
   AeroCursorMode,
   AeroBackgroundFXMode,
+  FRUTIGER_THEMES,
+  FrutigerThemeName,
 } from '@frutiger.js/react';
 
 export interface NavbarHeaderProps {
@@ -26,6 +29,9 @@ export interface NavbarHeaderProps {
   onNavClick: (nav: string) => void;
   onExploreIcons: () => void;
   onExploreResponsive: () => void;
+  activeTheme?: FrutigerThemeName;
+  onSelectTheme?: (theme: FrutigerThemeName) => void;
+  onOpenThemesGallery?: () => void;
   ambientFXMode?: AeroBackgroundFXMode;
   onSelectAmbientFXMode?: (mode: AeroBackgroundFXMode) => void;
   isWaterRippleEnabled?: boolean;
@@ -40,6 +46,9 @@ export const NavbarHeader: React.FC<NavbarHeaderProps> = React.memo(
     onNavClick,
     onExploreIcons,
     onExploreResponsive,
+    activeTheme = 'aero',
+    onSelectTheme,
+    onOpenThemesGallery,
     ambientFXMode = 'bubbles',
     onSelectAmbientFXMode,
     isWaterRippleEnabled = true,
@@ -47,6 +56,8 @@ export const NavbarHeader: React.FC<NavbarHeaderProps> = React.memo(
     cursorMode = 'droplet',
     onSelectCursorMode,
   }) => {
+    const currentThemeMeta =
+      FRUTIGER_THEMES.find(theme => theme.id === activeTheme) ?? FRUTIGER_THEMES[0];
     return (
       <header role="banner">
         <Navbar
@@ -78,6 +89,77 @@ export const NavbarHeader: React.FC<NavbarHeaderProps> = React.memo(
             <div
               style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'nowrap' }}
             >
+              {/* Bootswatch-style Theme Switcher Dropdown */}
+              {onSelectTheme && (
+                <Dropdown
+                  align="right"
+                  trigger={
+                    <Button
+                      variant="glass"
+                      size="sm"
+                      leftIcon={
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: '50%',
+                            background: currentThemeMeta.primaryColor,
+                            border: '1.5px solid #fff',
+                            boxShadow: '0 0 0 1px rgba(0,0,0,0.12)',
+                            display: 'inline-block',
+                          }}
+                        />
+                      }
+                      title="Switch Frutiger.js Theme"
+                      style={{ minWidth: 0, paddingInline: '0.65rem' }}
+                    >
+                      <span className="fj-hide-mobile">Theme: {currentThemeMeta.name} ▾</span>
+                      <span className="fj-hide-desktop" style={{ fontSize: '0.75rem' }}>
+                        Theme
+                      </span>
+                    </Button>
+                  }
+                >
+                  <DropdownHeader>Bootswatch-Style Themes</DropdownHeader>
+                  {FRUTIGER_THEMES.map(theme => (
+                    <DropdownItem
+                      key={theme.id}
+                      icon={
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: 12,
+                            height: 12,
+                            borderRadius: '50%',
+                            background: theme.previewGradient,
+                            border: '1px solid rgba(255,255,255,0.85)',
+                            boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+                            display: 'inline-block',
+                          }}
+                        />
+                      }
+                      isActive={activeTheme === theme.id}
+                      showCheck
+                      onClick={() => onSelectTheme(theme.id)}
+                    >
+                      {theme.name}
+                    </DropdownItem>
+                  ))}
+                  {onOpenThemesGallery && (
+                    <>
+                      <DropdownDivider />
+                      <DropdownItem
+                        icon={<IconSparkles size={16} />}
+                        onClick={onOpenThemesGallery}
+                      >
+                        Themes &amp; CDN Links...
+                      </DropdownItem>
+                    </>
+                  )}
+                </Dropdown>
+              )}
+
               {/* Desktop-Only Aero Cursor Selector */}
               {onSelectCursorMode && (
                 <div className="fj-hide-mobile">
