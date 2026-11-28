@@ -29,11 +29,7 @@ export const ThemesGalleryModal: React.FC<ThemesGalleryModalProps> = ({
   onCopySnippet,
 }) => {
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Frutiger.js Themes (Bootswatch-Style Presets)"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="Frutiger.js Themes (Bootswatch-Style Presets)">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <p style={{ margin: 0, fontSize: '0.925rem', color: 'var(--fj-color-text-muted)' }}>
           Switch themes live across the entire site, or copy the drop-in CSS / CDN link for any

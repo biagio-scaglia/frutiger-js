@@ -78,10 +78,13 @@ import '@frutiger.js/core/themes/ocean.css';
 ```html
 <!-- CDN drop-in theme -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/styles.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/themes/vista.css" />
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/themes/vista.css"
+/>
 
 <!-- Or switch dynamically when using styles.css -->
-<html data-fj-theme="meadow">
+<html data-fj-theme="meadow"></html>
 ```
 
 ### HTML Component Example

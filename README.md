@@ -93,7 +93,10 @@ applyFrutigerTheme('meadow');
 ```html
 <!-- 3. Or load directly via CDN / HTML attribute -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/styles.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/themes/sunset.css" />
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/themes/sunset.css"
+/>
 <!-- Or with styles.css alone: <html data-fj-theme="windows7"> -->
 ```
 

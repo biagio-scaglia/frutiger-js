@@ -149,10 +149,7 @@ export const NavbarHeader: React.FC<NavbarHeaderProps> = React.memo(
                   {onOpenThemesGallery && (
                     <>
                       <DropdownDivider />
-                      <DropdownItem
-                        icon={<IconSparkles size={16} />}
-                        onClick={onOpenThemesGallery}
-                      >
+                      <DropdownItem icon={<IconSparkles size={16} />} onClick={onOpenThemesGallery}>
                         Themes &amp; CDN Links...
                       </DropdownItem>
                     </>

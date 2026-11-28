@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  FRUTIGER_THEMES,
-  applyFrutigerTheme,
-  getActiveFrutigerTheme,
-} from './themes';
+import { FRUTIGER_THEMES, applyFrutigerTheme, getActiveFrutigerTheme } from './themes';
 
 describe('Frutiger.js Theme Registry & Helpers', () => {
   beforeEach(() => {
