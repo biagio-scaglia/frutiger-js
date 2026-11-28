@@ -1,0 +1,57 @@
+@layer fj.themes {
+  /* ==========================================================================
+     Windows 7 — Crystalline Acrylic, Ice-Blue Specular & Soft Silver
+     ========================================================================== */
+  :root,
+  [data-fj-theme='windows7'] {
+    --fj-theme-wallpaper: linear-gradient(
+      180deg,
+      #1d4ed8 0%,
+      #3b82f6 28%,
+      #7dd3fc 62%,
+      #e0f2fe 88%,
+      #ffffff 100%
+    );
+    --fj-theme-wallpaper-overlay:
+      radial-gradient(
+        ellipse at 50% 0%,
+        rgba(255, 255, 255, 0.9) 0%,
+        rgba(219, 234, 254, 0.4) 45%,
+        transparent 75%
+      ),
+      radial-gradient(circle at 20% 80%, rgba(96, 165, 250, 0.35) 0%, transparent 50%),
+      radial-gradient(circle at 82% 85%, rgba(125, 211, 252, 0.4) 0%, transparent 55%);
+
+    --fj-color-background: #f8fafc;
+    --fj-color-background-surface: rgba(255, 255, 255, 0.86);
+    --fj-color-background-elevated: rgba(255, 255, 255, 0.96);
+    --fj-color-background-overlay: rgba(30, 58, 138, 0.42);
+
+    --fj-color-text: #0f172a;
+    --fj-color-text-muted: #475569;
+    --fj-color-text-inverse: #ffffff;
+
+    --fj-color-border: rgba(191, 219, 254, 0.9);
+    --fj-color-border-subtle: rgba(255, 255, 255, 0.85);
+    --fj-color-border-strong: #2563eb;
+
+    --fj-color-primary: #2563eb;
+    --fj-color-primary-hover: #1d4ed8;
+    --fj-color-primary-active: #1e40af;
+    --fj-color-primary-light: #dbeafe;
+
+    --fj-color-secondary: #0284c7;
+    --fj-color-secondary-hover: #0369a1;
+    --fj-color-secondary-active: #075985;
+    --fj-color-secondary-light: #e0f2fe;
+
+    --fj-ring-color: rgba(59, 130, 246, 0.5);
+
+    --fj-surface-glass-bg: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(219, 234, 254, 0.62) 100%
+    );
+    --fj-surface-glow-color: rgba(96, 165, 250, 0.45);
+  }
+}
