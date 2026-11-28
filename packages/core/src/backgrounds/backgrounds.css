@@ -59,7 +59,6 @@
       radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.35) 0%, transparent 60%)
     );
     transform: translateZ(0);
-    will-change: transform;
     transition: background 0.4s ease-in-out;
   }
 }
