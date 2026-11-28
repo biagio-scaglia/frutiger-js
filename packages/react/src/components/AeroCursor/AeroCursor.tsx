@@ -37,6 +37,7 @@ export const AeroCursor: React.FC<AeroCursorProps> = ({
   const ringPosRef = useRef({ x: -100, y: -100 });
   const rafRef = useRef<number | null>(null);
   const isVisibleRef = useRef(false);
+  const isHoveringRef = useRef(false);
 
   useEffect(() => {
     // Check if the current device is a desktop with a fine pointer (mouse/trackpad)
@@ -73,6 +74,12 @@ export const AeroCursor: React.FC<AeroCursorProps> = ({
   useEffect(() => {
     if (!isDesktop || !enabled || mode === 'default') return;
 
+    const scheduleLoop = () => {
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(loop);
+      }
+    };
+
     const handleMouseMove = (e: MouseEvent) => {
       posRef.current = { x: e.clientX, y: e.clientY };
       if (!isVisibleRef.current) {
@@ -80,7 +87,7 @@ export const AeroCursor: React.FC<AeroCursorProps> = ({
         setIsVisible(true);
       }
 
-      // Check if hovering over interactive elements
+      // Only trigger React state update when interactive hover state actually changes
       const target = e.target as HTMLElement | null;
       if (target) {
         const isInteractive = Boolean(
@@ -88,8 +95,13 @@ export const AeroCursor: React.FC<AeroCursorProps> = ({
             'a, button, input, textarea, select, [role="button"], [role="tab"], [tabindex], .fj-button, .fj-tab, .fj-checkbox, .fj-switch, .fj-dropdown__trigger'
           )
         );
-        setIsHovering(isInteractive);
+        if (isInteractive !== isHoveringRef.current) {
+          isHoveringRef.current = isInteractive;
+          setIsHovering(isInteractive);
+        }
       }
+
+      scheduleLoop();
     };
 
     const handleMouseDown = () => setIsActive(true);
@@ -97,6 +109,10 @@ export const AeroCursor: React.FC<AeroCursorProps> = ({
     const handleMouseLeave = () => {
       isVisibleRef.current = false;
       setIsVisible(false);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
     };
     const handleMouseEnter = () => {
       isVisibleRef.current = true;
@@ -109,8 +125,9 @@ export const AeroCursor: React.FC<AeroCursorProps> = ({
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
 
-    // Smooth animation loop for spring trailing ring
+    // On-demand animation loop: runs only while pointer/ring is moving, stops when settled
     const loop = () => {
+      rafRef.current = null;
       const root = rootRef.current;
       const ring = ringRef.current;
 
@@ -118,19 +135,22 @@ export const AeroCursor: React.FC<AeroCursorProps> = ({
         root.style.transform = `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0)`;
       }
 
+      let needsNextFrame = false;
       if (ring && trail !== 'none') {
-        // Smooth trailing interpolation
-        ringPosRef.current.x += (posRef.current.x - ringPosRef.current.x) * 0.22;
-        ringPosRef.current.y += (posRef.current.y - ringPosRef.current.y) * 0.22;
+        ringPosRef.current.x += (posRef.current.x - ringPosRef.current.x) * 0.25;
+        ringPosRef.current.y += (posRef.current.y - ringPosRef.current.y) * 0.25;
         const dx = ringPosRef.current.x - posRef.current.x;
         const dy = ringPosRef.current.y - posRef.current.y;
         ring.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+          needsNextFrame = true;
+        }
       }
 
-      rafRef.current = requestAnimationFrame(loop);
+      if (needsNextFrame) {
+        rafRef.current = requestAnimationFrame(loop);
+      }
     };
-
-    rafRef.current = requestAnimationFrame(loop);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
@@ -138,7 +158,7 @@ export const AeroCursor: React.FC<AeroCursorProps> = ({
       window.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, [isDesktop, enabled, mode, trail]);
 
