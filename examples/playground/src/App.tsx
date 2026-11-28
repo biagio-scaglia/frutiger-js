@@ -37,10 +37,16 @@ import {
 // Core layout sections
 import { NavbarHeader } from './components/NavbarHeader';
 import { HeroSection } from './components/HeroSection';
-import { AeroWidgetsSection } from './components/AeroWidgetsSection';
-import { AeroPrimitivesTab } from './components/AeroPrimitivesTab';
 import { ThemesGalleryModal } from './components/ThemesGalleryModal';
 import { FooterSection } from './components/FooterSection';
+
+// Lazy-loaded sections & tabs for faster initial paint and lower memory/GPU pressure
+const AeroWidgetsSection = lazy(() =>
+  import('./components/AeroWidgetsSection').then(m => ({ default: m.AeroWidgetsSection }))
+);
+const AeroPrimitivesTab = lazy(() =>
+  import('./components/AeroPrimitivesTab').then(m => ({ default: m.AeroPrimitivesTab }))
+);
 
 // Lazy-loaded secondary tabs & modules for high-speed bundle splitting
 const AeroButtonsTab = lazy(() =>
@@ -354,10 +360,18 @@ export default function App() {
             </div>
 
             {/* Memoized Aero Desktop Widgets Showcase */}
-            <AeroWidgetsSection />
+            <div style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 420px' }}>
+              <Suspense fallback={<TabLoadingFallback />}>
+                <AeroWidgetsSection />
+              </Suspense>
+            </div>
 
             {/* Interactive Component Explorer Tabs */}
-            <section id="components" aria-labelledby="components-heading">
+            <section
+              id="components"
+              aria-labelledby="components-heading"
+              style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 640px' }}
+            >
               <h2
                 id="components-heading"
                 style={{
@@ -388,7 +402,9 @@ export default function App() {
 
                 {/* 1. PRIMITIVES */}
                 <TabPanel value="primitives">
-                  <AeroPrimitivesTab />
+                  <Suspense fallback={<TabLoadingFallback />}>
+                    <AeroPrimitivesTab />
+                  </Suspense>
                 </TabPanel>
 
                 {/* 2. BUTTONS */}
@@ -479,14 +495,18 @@ export default function App() {
             </section>
 
             {/* Design Tokens Palette Section */}
-            <Suspense fallback={<TabLoadingFallback />}>
-              <TokensPaletteSection />
-            </Suspense>
+            <div style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 480px' }}>
+              <Suspense fallback={<TabLoadingFallback />}>
+                <TokensPaletteSection />
+              </Suspense>
+            </div>
 
             {/* Biagio Scaglia - Creator & Architect Section */}
-            <Suspense fallback={<TabLoadingFallback />}>
-              <CreatorSection />
-            </Suspense>
+            <div style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 380px' }}>
+              <Suspense fallback={<TabLoadingFallback />}>
+                <CreatorSection />
+              </Suspense>
+            </div>
           </Stack>
         </Container>
       </main>
