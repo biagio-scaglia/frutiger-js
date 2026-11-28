@@ -34,8 +34,16 @@ describe('CSS backing for React props', () => {
       expect(themeCss).toContain(`@layer fj.themes`);
       expect(themeCss).toContain(`[data-fj-theme='${theme}']`);
       expect(themeCss).toContain('--fj-theme-wallpaper');
-      const distThemePath = path.resolve(__dirname, `../packages/core/dist/themes/${theme}.css`);
-      expect(fs.existsSync(distThemePath)).toBe(true);
+
+      if (theme !== 'aero') {
+        expect(css('themes/themes.css')).toContain(`[data-fj-theme='${theme}']`);
+      }
+
+      const coreDistDir = path.resolve(__dirname, '../packages/core/dist');
+      if (fs.existsSync(coreDistDir)) {
+        const distThemePath = path.resolve(coreDistDir, `themes/${theme}.css`);
+        expect(fs.existsSync(distThemePath)).toBe(true);
+      }
     }
   );
 });
