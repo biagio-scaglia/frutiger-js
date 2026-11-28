@@ -65,6 +65,25 @@ import '@frutiger.js/core/components';
 import '@frutiger.js/core/utilities';
 ```
 
+### Bootswatch-Style Theme Presets
+
+6 standalone theme stylesheets are available (`aero`, `ocean`, `meadow`, `sunset`, `vista`, `windows7`):
+
+```javascript
+// Drop-in CSS override after styles.css
+import '@frutiger.js/core/styles.css';
+import '@frutiger.js/core/themes/ocean.css';
+```
+
+```html
+<!-- CDN drop-in theme -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/styles.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@frutiger.js/core/dist/themes/vista.css" />
+
+<!-- Or switch dynamically when using styles.css -->
+<html data-fj-theme="meadow">
+```
+
 ### HTML Component Example
 
 ```html
