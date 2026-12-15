@@ -77,6 +77,22 @@ export const FooterSection: React.FC = React.memo(() => {
           >
             💼 LinkedIn
           </a>
+          <a
+            href="https://www.fiverr.com/biagio_scaglia"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: 'var(--fj-color-sky-800)', textDecoration: 'none' }}
+          >
+            🟢 Fiverr (@biagio_scaglia)
+          </a>
+          <a
+            href="https://paypal.me/BiagioScaglia"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: 'var(--fj-color-sky-800)', textDecoration: 'none' }}
+          >
+            💙 Donate (PayPal)
+          </a>
         </div>
         <p style={{ margin: '1.5rem 0 0 0', fontSize: 'var(--fj-font-size-xs)', opacity: 0.8 }}>
           Released under MIT License © {new Date().getFullYear()} Biagio Scaglia. Inspired by

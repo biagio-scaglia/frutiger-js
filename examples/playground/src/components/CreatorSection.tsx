@@ -10,6 +10,7 @@ import {
   IconSparkles,
   IconStar,
   IconLeaf,
+  IconHeart,
 } from '@frutiger.js/react';
 
 export const CreatorSection: React.FC = React.memo(() => {
@@ -138,6 +139,26 @@ export const CreatorSection: React.FC = React.memo(() => {
                 >
                   <Button variant="glass" size="md" leftIcon={<IconStar size={16} />}>
                     Star Repository
+                  </Button>
+                </a>
+                <a
+                  href="https://www.fiverr.com/biagio_scaglia"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <Button variant="glass" size="md" leftIcon={<IconSparkles size={16} />}>
+                    Hire me on Fiverr
+                  </Button>
+                </a>
+                <a
+                  href="https://paypal.me/BiagioScaglia"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <Button variant="glass" size="md" leftIcon={<IconHeart size={16} />}>
+                    Donate with PayPal
                   </Button>
                 </a>
               </div>

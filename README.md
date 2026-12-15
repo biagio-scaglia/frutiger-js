@@ -156,6 +156,8 @@ npm run release
 - 🌐 **Portfolio & Cyberspace**: [biagiocyberspace.it](https://biagiocyberspace.it/)
 - 🐙 **GitHub**: [@biagio-scaglia](https://github.com/biagio-scaglia)
 - 💼 **LinkedIn**: [Biagio Scaglia](https://linkedin.com/in/biagio-scaglia)
+- 🟢 **Fiverr**: [@biagio_scaglia](https://www.fiverr.com/biagio_scaglia) — hire me for custom work
+- 💙 **Donate**: [paypal.me/BiagioScaglia](https://paypal.me/BiagioScaglia) — support the project
 
 ---
 
