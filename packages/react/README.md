@@ -101,6 +101,13 @@ export function App() {
 
 ---
 
+## 💖 Support
+
+- 💙 **Donate**: [paypal.me/BiagioScaglia](https://paypal.me/BiagioScaglia)
+- 🟢 **Hire the author on Fiverr**: [@biagio_scaglia](https://www.fiverr.com/biagio_scaglia)
+
+---
+
 ## 📄 License
 
 MIT © [Biagio Scaglia](https://github.com/biagio-scaglia)

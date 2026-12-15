@@ -24,6 +24,7 @@ node_modules/
 
 # Build artifacts
 dist/
+dist-ssr/
 build/
 *.tsbuildinfo
 

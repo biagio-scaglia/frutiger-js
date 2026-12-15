@@ -15,6 +15,16 @@
   "bugs": {
     "url": "https://github.com/biagio-scaglia/frutiger-js/issues"
   },
+  "funding": [
+    {
+      "type": "paypal",
+      "url": "https://paypal.me/BiagioScaglia"
+    },
+    {
+      "type": "individual",
+      "url": "https://www.fiverr.com/biagio_scaglia"
+    }
+  ],
   "sideEffects": false,
   "files": [
     "dist",

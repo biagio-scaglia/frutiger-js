@@ -13,14 +13,12 @@ describe('Production SEO, Metadata & Discoverability Audit', () => {
 
     // Title & Description
     expect(html).toContain(
-      '<title>Frutiger.js | Frutiger Aero UI & CSS Design System for React by Biagio Scaglia</title>'
+      '<title>Frutiger.js – Frutiger Aero React UI Library &amp; CSS Design System</title>'
     );
     expect(html).toContain('name="description"');
-    expect(html).toContain(
-      'Frutiger.js is a modern React UI library and CSS design system created by Biagio Scaglia'
-    );
+    expect(html).toContain('Frutiger.js is a free, open source React component library');
     expect(html).toContain('name="author" content="Biagio Scaglia"');
-    expect(html).toContain('name="creator" content="Biagio Scaglia"');
+    expect(html).toContain('name="robots" content="index, follow');
 
     // Canonical & Theme
     expect(html).toContain(
@@ -34,7 +32,7 @@ describe('Production SEO, Metadata & Discoverability Audit', () => {
     expect(html).toContain('property="og:title"');
     expect(html).toContain('property="og:description"');
     expect(html).toContain(
-      'property="og:image" content="https://biagio-scaglia.github.io/frutiger-js/og-image.svg"'
+      'property="og:image" content="https://biagio-scaglia.github.io/frutiger-js/og-image.png"'
     );
     expect(html).toContain(
       'property="og:url" content="https://biagio-scaglia.github.io/frutiger-js/"'
@@ -43,18 +41,36 @@ describe('Production SEO, Metadata & Discoverability Audit', () => {
     // Twitter / X Card
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
     expect(html).toContain(
-      'name="twitter:image" content="https://biagio-scaglia.github.io/frutiger-js/og-image.svg"'
+      'name="twitter:image" content="https://biagio-scaglia.github.io/frutiger-js/og-image.png"'
     );
-    expect(html).toContain('name="twitter:creator" content="Biagio Scaglia"');
 
     // JSON-LD Structured Data
     expect(html).toContain('application/ld+json');
     expect(html).toContain('"@type": "Person"');
     expect(html).toContain('"name": "Biagio Scaglia"');
-    expect(html).toContain('"@type": "SoftwareApplication"');
+    expect(html).toContain('"SoftwareApplication"');
     expect(html).toContain('"name": "Frutiger.js"');
     expect(html).toContain('"applicationCategory": "DeveloperApplication"');
     expect(html).toContain('"@type": "WebSite"');
+    for (const block of html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) ??
+      []) {
+      expect(() => JSON.parse(block.replace(/<\/?script[^>]*>/g, ''))).not.toThrow();
+    }
+  });
+
+  it('tells search engines and AI assistants about Fiverr and PayPal', () => {
+    const html = fs.readFileSync(indexHtmlPath, 'utf-8');
+    expect(html).toContain('"https://www.fiverr.com/biagio_scaglia"');
+    expect(html).toContain('"@type": "DonateAction"');
+    expect(html).toContain('"target": "https://paypal.me/BiagioScaglia"');
+
+    const llms = fs.readFileSync(path.resolve(publicDir, 'llms.txt'), 'utf-8');
+    expect(llms.startsWith('# Frutiger.js')).toBe(true);
+    expect(llms).toContain('https://www.fiverr.com/biagio_scaglia');
+    expect(llms).toContain('https://paypal.me/BiagioScaglia');
+
+    expect(fs.existsSync(path.resolve(publicDir, 'og-image.png'))).toBe(true);
+    expect(fs.existsSync(path.resolve(rootDir, '.github/FUNDING.yml'))).toBe(true);
   });
 
   it('verifies robots.txt exists and references the sitemap', () => {
@@ -70,10 +86,10 @@ describe('Production SEO, Metadata & Discoverability Audit', () => {
     const sitemapPath = path.resolve(publicDir, 'sitemap.xml');
     expect(fs.existsSync(sitemapPath)).toBe(true);
     const sitemap = fs.readFileSync(sitemapPath, 'utf-8');
-    expect(sitemap).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-    expect(sitemap).toContain('https://biagio-scaglia.github.io/frutiger-js/</loc>');
-    expect(sitemap).toContain('https://biagio-scaglia.github.io/frutiger-js/#components</loc>');
-    expect(sitemap).toContain('https://biagio-scaglia.github.io/frutiger-js/#archive</loc>');
+    expect(sitemap).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
+    expect(sitemap).toContain('<loc>https://biagio-scaglia.github.io/frutiger-js/</loc>');
+    // Google ignores #fragments, so they must not be listed as separate URLs.
+    expect(sitemap).not.toContain('/#');
   });
 
   it('verifies site.webmanifest exists and has valid JSON structure', () => {

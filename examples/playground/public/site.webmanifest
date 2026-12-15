@@ -1,17 +1,15 @@
 {
-  "name": "Frutiger.js — Modern Frutiger Aero Design System",
+  "name": "Frutiger.js – Frutiger Aero React UI Library & CSS Design System",
   "short_name": "Frutiger.js",
   "description": "Frutiger Aero, rebuilt for the modern web. React UI components & pure CSS design system.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "theme_color": "#38bdf8",
   "background_color": "#f0f9ff",
   "icons": [
-    {
-      "src": "./favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

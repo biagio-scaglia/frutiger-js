@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   const isProd = mode === 'production';
   return {
     base: process.env.VITE_BASE_PATH || (isProd ? '/frutiger-js/' : '/'),
@@ -21,13 +21,15 @@ export default defineConfig(({ mode }) => {
       target: 'esnext',
       minify: 'esbuild',
       cssMinify: true,
-      rollupOptions: {
-        output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom'],
+      rollupOptions: isSsrBuild
+        ? {}
+        : {
+            output: {
+              manualChunks: {
+                'vendor-react': ['react', 'react-dom'],
+              },
+            },
           },
-        },
-      },
     },
     server: {
       port: 3000,
